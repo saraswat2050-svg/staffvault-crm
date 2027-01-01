@@ -1,0 +1,12 @@
+# Employee data — never commit
+ID-Cards*
+*Backup*.json
+*backup*.json
+*.xlsx
+playstore/
+
+# Binaries go to GitHub Releases, not git history
+*.exe
+*.apk
+*.idsig
+*.zip

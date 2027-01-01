@@ -1,0 +1,31 @@
+StaffVault CRM — Mobile Version
+================================
+
+1. Phone par kholein
+   - StaffVault_CRM_Mobile.html file apne Android phone mein download karein.
+   - File par tap karke Chrome browser se kholein (agar pooche to "Chrome" chunein).
+
+2. App jaisa icon banayein (Add to Home Screen)
+   - Chrome mein file khuli hone par upar right corner ke teen dots (⋮) par tap karein.
+   - "Add to Home screen" chunein, naam "StaffVault CRM" rakhein aur Add dabayein.
+   - Ab home screen par app jaisa icon ban jayega — wahin se kholein.
+
+3. Pehli baar apna data laayein (zaroori)
+   - Mobile ka data laptop wale data se ALAG save hota hai — pehli baar mobile khaali dikhega.
+   - Laptop wale CRM se pehle "Backup JSON" download karke woh file phone mein bhej lein
+     (WhatsApp / USB / email — jaise aasan lage).
+   - Mobile CRM mein upar "Restore Backup" dabakar wohi Backup JSON file chunein.
+   - Employees, attendance aur ID cards mobile par aa jayenge.
+
+4. Internet kab chahiye?
+   - Pehli baar kholne par internet chahiye (design/icons internet se load hote hain).
+   - Uske baad roz ka kaam — employees dekhna, attendance lagana — bina internet ke bhi chalega,
+     lekin behtar hai ki kabhi-kabhi internet ke saath khol lein taaki design fresh rahe.
+
+5. Dhyaan dein
+   - Data isi phone ke Chrome browser mein save hota hai. Chrome ka data clear karne ya
+     phone badalne se pehle "Backup JSON" zaroor download karke surakshit rakhein.
+   - Neeche do button hain: Employees aur Attendance — wahin se section badlein.
+   - Koi dikkat ho to upar "Help" button mein call ka number diya hai.
+
+Developer: Neeraj Saraswat, saraswat2050@gmail.com

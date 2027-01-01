@@ -1,0 +1,47 @@
+StaffVault CRM — Android App (APK) Install Karne Ke Steps
+=========================================================
+
+1. APK DOWNLOAD KAREIN
+   - StaffVault-CRM.apk file apne phone mein download karein.
+
+2. INSTALL KAREIN
+   - Download ki gayi APK file par tap karein.
+   - Agar phone "Install unknown apps" / "Is source se install allow karein"
+     jaisa message de, to Settings mein jaakar Browser ya Files app ke liye
+     "Allow" kar dein, phir wapas aakar Install dabayein.
+   - Kuch phone "Play Protect" warning de sakte hain kyunki ye app Play Store
+     se nahi hai — "Install anyway" / "Phir bhi install karein" chunein.
+   - Install hone ke baad Home Screen / App list mein neele icon ke saath
+     "StaffVault CRM" app dikhega.
+
+3. PEHLI BAAR KHOLNA
+   - Pehli baar app kholte samay INTERNET ON rakhein. App ka design
+     (Tailwind/Font Awesome/PDF reader) pehli baar internet se load hota hai.
+   - Uske baad roz ka kaam bina internet ke bhi chalega.
+
+4. APNA DATA LAAYEIN (BAHUT ZAROORI)
+   - App ka data laptop wale CRM se ALAG save hota hai. App pehli baar
+     khaali khulega — ghabrayein nahi.
+   - Laptop wale CRM se pehle "Backup JSON" download karke woh file
+     phone mein bhej lein (WhatsApp/USB se).
+   - App mein "Restore Backup" / Import Backup button dabakar wohi
+     Backup JSON file chunein. Saare employees, attendance aur ID cards
+     app mein aa jayenge.
+
+5. ID CARDS IMPORT
+   - "Import ID Cards" button se phone ki files mein se ID-card wali
+     JSON / PDF / ZIP / photo files chun sakte hain. Ek saath kai files
+     bhi select ho sakti hain.
+
+6. BACKUP SAVE KARNA
+   - App mein "Backup JSON" download karne par file seedha phone ke
+     DOWNLOADS folder mein save hogi, aur screen par message bhi aayega.
+   - Samay-samay par backup lekar safe jagah rakhein. App uninstall karne
+     ya phone badalne par bina backup ke data wapas nahi aayega.
+
+7. DHYAAN DEIN
+   - Ye app Android 7.0 ya usse naye phone par chalega.
+   - App ka data sirf isi phone mein rehta hai, kisi server par nahi jaata.
+   - Koi dikkat ho to app ke andar Help section mein developer ka number
+     diya hai: +91 90457 64571
+     Developer: Neeraj Saraswat, saraswat2050@gmail.com

@@ -1,0 +1,26 @@
+StaffVault CRM — EXE Installer v3 (Clean Design)
+================================================
+
+File: StaffVault-CRM-Setup-v3.exe
+Size: 79 MB (82,795,299 bytes)
+SHA256: 92c6422527b6ea10f6e9e2a7d44070807bc0e8ba1bc58f39131b7b5f580e5113
+
+Install kaise karein
+--------------------
+1. Installer download karein. Size 79 MB dikhna chahiye, kam dikhe to download adhoora hai, phir se karein.
+2. File par double-click karein.
+3. Windows "Windows protected your PC" dikhaye to More info -> Run anyway dabayein. Ye private software hai, isliye ye warning aati hai.
+4. Wizard mein Next dabate hue install karein. Desktop aur Start Menu par StaffVault CRM ka icon aa jayega.
+5. Ye purane version ke upar hi install hoga — aapka data (employees, attendance, ID cards) safe rahega.
+
+Pehli baar kholne par
+---------------------
+Agar list khaali dikhe to Restore Backup button se apna Backup JSON select karein, saare employees aa jayenge. Phir Import ID Cards se card pack/ZIP import kar lein.
+Har bade change ke baad Backup JSON download karke safe jagah rakh lein.
+
+Help
+----
+CRM mein upar right corner mein HELP button hai. Us par click karne se Help & Support box khulega jismein developer ka naam, phone aur email milega.
+
+Developed by Neeraj Saraswat
+saraswat2050@gmail.com

@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StaffVault CRM" />
+  <title>StaffVault CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .sv-dash-att{display:grid;grid-template-columns:minmax(185px,1.05fr) minmax(270px,1.3fr) minmax(240px,1.05fr);align-items:center;gap:16px;margin:0 0 20px;padding:15px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px #0f172a0d;box-sizing:border-box;}
+    .sv-dash-heading{display:flex;align-items:center;gap:11px;min-width:0;}
+    .sv-dash-calendar{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;background:#eef2ff;color:#4f46e5;font-size:19px;flex-shrink:0;}
+    .sv-dash-heading h2{margin:0 0 3px;font-size:15px;line-height:1.3;font-weight:700;color:#0f172a}
+    .sv-dash-heading p{margin:0;font-size:11px;line-height:1.4;color:#64748b;}
+    .sv-dash-fields{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;align-items:end;min-width:0;}
+    .sv-dash-fields label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:650;color:#64748b;min-width:0;}
+    .sv-dash-fields input,.sv-dash-fields select{width:100%;min-width:0;min-height:39px;font-size:13px;box-sizing:border-box;background:white;border:1px solid #cbd5e1;border-radius:8px;padding:8px 9px;color:#0f172a;}
+    .sv-dash-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .sv-dash-metric{border:1px solid transparent;border-radius:9px;padding:9px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;transition:background .15s;}
+    .sv-dash-metric span{font-size:11px;font-weight:700;line-height:1.35;white-space:normal;display:flex;align-items:center;gap:5px;}
+    .sv-dash-metric strong{font-size:23px;line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums;}
+    .sv-dash-present{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+    .sv-dash-present:hover:not(:disabled){background:#dcfce7;}
+    .sv-dash-absent{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+    .sv-dash-absent:hover:not(:disabled){background:#fee2e2;}
+    .sv-dash-metric:disabled{cursor:default;opacity:.65;}
+    .sv-dash-metric:focus-visible,.sv-dash-fields input:focus,.sv-dash-fields select:focus{outline:2px solid #818cf8;outline-offset:2px;}
+    @media(max-width:940px){.sv-dash-att{grid-template-columns:1fr 1fr;gap:12px}.sv-dash-heading{grid-column:1/-1;}}
+    @media(max-width:560px){.sv-dash-att{grid-template-columns:1fr;padding:12px;gap:12px;}.sv-dash-heading{grid-column:auto;}.sv-dash-calendar{width:40px;height:40px;}.sv-dash-counts{gap:8px;}}
+
+    #deleteAllDataButton {display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #be123c;border-radius:8px;padding:9px 12px;background:#35192b;color:#fecdd3;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;}
+    #deleteAllDataButton:hover{background:#881337;color:#fff;}
+    #deleteAllDialog{box-sizing:border-box;width:min(480px,94vw);max-height:90vh;overflow:auto;border:1px solid #e2e8f0;border-radius:14px;padding:0;background:white;color:#1e293b;box-shadow:0 20px 60px #0f172a55;}
+    #deleteAllDialog::backdrop{background:#0f172a99;}
+    .sv-delete-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;background:#fff1f2;color:#9f1239;border-bottom:1px solid #fecdd3;}
+    .sv-delete-header h2{font-size:18px;font-weight:750;margin:0;}
+    .sv-delete-header button{font-size:25px;line-height:1;border:0;background:none;color:#9f1239;cursor:pointer;}
+    .sv-delete-body{padding:18px 20px;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55;}
+    .sv-delete-body p{margin:0;}
+    .sv-delete-counts{padding:10px 12px;border:1px solid #fecdd3;border-radius:8px;color:#9f1239;background:#fff1f2;font-weight:700;}
+    .sv-delete-note{font-size:12px;color:#64748b;}
+    .sv-delete-body label{font-size:12px;font-weight:600;}
+    #deleteAllConfirmText{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:14px;letter-spacing:.04em;}
+    .sv-delete-secondary,.sv-delete-danger{border-radius:8px;padding:10px 13px;font-size:13px;font-weight:650;line-height:1.4;cursor:pointer;}
+    .sv-delete-secondary{border:1px solid #cbd5e1;color:#334155;background:white;}
+    #deleteAllBackup{align-self:flex-start;}
+    .sv-delete-danger{background:#be123c;color:white;border:1px solid #be123c;}
+    .sv-delete-danger:disabled,.sv-delete-secondary:disabled{opacity:.45;cursor:not-allowed;}
+    .sv-delete-buttons{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:2px;}
+    .sv-delete-error{color:#b91c1c;font-weight:650;}
+    .sv-delete-error[hidden]{display:none!important;}
+
+
+    /* Compact, six-column employee register. Scoped to the employee list only. */
+    #employeeDatabaseTable {width:100%;min-width:1040px;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px;line-height:1.45;background:#fff;color:#1e293b;}
+    #employeeDatabaseTable th {background:#f1f5f9;color:#475569;padding:12px 13px;font-size:11px;font-weight:750;letter-spacing:.035em;border-bottom:1px solid #cbd5e1;vertical-align:middle;text-align:left;line-height:1.4;white-space:normal;}
+    #employeeDatabaseTable td {padding:11px 13px;vertical-align:middle;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere;}
+    #employeeDatabaseTable th:not(:last-child),#employeeDatabaseTable td:not(:last-child){border-right:1px solid #e2e8f0;}
+    #employeeDatabaseTable tbody tr:last-child td{border-bottom:0;}
+    #employeeDatabaseTable tbody tr:hover td {background:#f8fafc;}
+    #employeeDatabaseTable .sv-emp-id-value{font-weight:750;color:#4338ca;font-variant-numeric:tabular-nums;}
+    #employeeDatabaseTable .sv-emp-name{font-weight:700;color:#0f172a;}
+    #employeeDatabaseTable .sv-emp-father,#employeeDatabaseTable .sv-emp-bank{font-weight:600;color:#334155;}
+    #employeeDatabaseTable .sv-emp-sub{font-size:12px;color:#64748b;margin-top:2px;line-height:1.45;}
+    #employeeDatabaseTable .sv-emp-category{font-size:12px;color:#475569;margin-top:3px;line-height:1.4;}
+    #employeeDatabaseTable .sv-emp-category strong{color:#334155;font-weight:700;}
+    #employeeDatabaseTable .sv-emp-contact{margin-top:3px;}
+    #employeeDatabaseTable .sv-emp-meta {font-size:11px;line-height:1.35;color:#64748b;margin-top:3px;}
+    #employeeDatabaseTable .sv-emp-value{color:#334155;font-size:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;}
+    #employeeDatabaseTable .sv-emp-actions{text-align:center;padding-left:8px;padding-right:8px;}
+    #employeeDatabaseTable .sv-emp-action-row{display:flex;gap:3px;align-items:center;justify-content:center;white-space:nowrap;}
+    #employeeDatabaseTable .sv-emp-action{border:0;border-radius:6px;background:transparent;padding:5px;cursor:pointer;font-size:14px;line-height:1.4;min-width:25px;min-height:28px;}
+    #employeeDatabaseTable .sv-emp-action:focus-visible{outline:2px solid #818cf8;outline-offset:1px;}
+    #employeeDatabaseTable .sv-view{color:#4f46e5;}
+    #employeeDatabaseTable .sv-edit{color:#b45309;}
+    #employeeDatabaseTable .sv-delete{color:#be123c;}
+    #employeeDatabaseTable .sv-view:hover{background:#eef2ff;}
+    #employeeDatabaseTable .sv-edit:hover{background:#fffbeb;}
+    #employeeDatabaseTable .sv-delete:hover{background:#fff1f2;}
+
+    .sv-nav{display:flex;gap:6px;max-width:80rem;width:100%;margin:0 auto;padding:14px 16px 0;box-sizing:border-box}
+    .sv-nav button{display:flex;align-items:center;gap:8px;padding:10px 15px;border-radius:9px;color:#64748b;font-size:14px;font-weight:600;background:#fff;border:1px solid #e2e8f0;cursor:pointer}
+    .sv-nav button[aria-selected=true]{background:#4f46e5;border-color:#4f46e5;color:#fff}
+    .sv-att{max-width:80rem;width:100%;margin:0 auto;padding:24px 16px 36px;box-sizing:border-box}
+    .sv-att[hidden],#employeeSection[hidden],.sv-empty[hidden]{display:none!important}
+    .sv-att-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .sv-att-head h2{font-size:23px;line-height:1.3;font-weight:750;margin:0;color:#0f172a}.sv-att-head p{font-size:13px;color:#64748b;margin:6px 0 0}
+    .sv-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px;border:1px solid #e2e8f0;background:#fff;border-radius:12px}
+    .sv-controls label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#475569}
+    .sv-att input,.sv-att select{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:14px;color:#0f172a;min-height:41px}
+    .sv-att input:focus,.sv-att select:focus,.sv-btn:focus-visible,.sv-nav button:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+    .sv-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:15px 0}
+    .sv-stats>div{background:white;border:1px solid #e2e8f0;border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:4px}.sv-stats small{font-size:12px;color:#64748b}.sv-stats strong{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}.sv-green{color:#15803d}.sv-red{color:#b91c1c}.sv-amber{color:#b45309}
+    .sv-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.sv-actions input{max-width:360px;flex:1;min-width:190px}
+    .sv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border-radius:8px;background:white;border:1px solid #cbd5e1;color:#334155;font-size:13px;font-weight:650;cursor:pointer;white-space:normal;text-align:center}.sv-btn:hover{background:#f1f5f9}.sv-btn:disabled{opacity:.45;cursor:not-allowed}.sv-primary{background:#059669;color:white;border-color:#059669}.sv-primary:hover:not(:disabled){background:#047857}
+    .sv-note{color:#64748b;font-size:12px;margin:12px 1px;min-height:19px}.sv-note[data-kind=error]{color:#b91c1c;font-weight:600}.sv-note[data-kind=saved]{color:#15803d;font-weight:600}
+    .sv-table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:11px;background:white}.sv-table{width:100%;border-collapse:collapse;text-align:left;min-width:690px;font-size:13px}.sv-table th{background:#f1f5f9;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;padding:13px 14px}.sv-table td{padding:10px 14px;border-top:1px solid #e2e8f0;vertical-align:middle}.sv-table tr:hover td{background:#f8fafc}.sv-table td:nth-child(2){font-weight:650}.sv-table td:last-child{min-width:155px}.sv-table select[data-status=P]{color:#166534;background:#f0fdf4;border-color:#bbf7d0;font-weight:600}.sv-table select[data-status=A]{color:#991b1b;background:#fef2f2;border-color:#fecaca;font-weight:600}.sv-table select[data-status=H]{color:#92400e;background:#fffbeb;border-color:#fde68a;font-weight:600}.sv-table select[data-status=L]{color:#3730a3;background:#eef2ff;border-color:#c7d2fe;font-weight:600}.sv-history{display:block;font-size:10px;color:#64748b;font-weight:400;margin-top:2px}
+    .sv-empty{margin:0;padding:35px 15px;text-align:center;color:#64748b;font-size:14px}.sv-att-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#64748b;margin-top:13px}
+    @media(max-width:700px){.sv-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.sv-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.sv-nav{padding:10px 12px 0}.sv-att{padding:16px 12px 24px}.sv-att-head h2{font-size:21px}}
+    @media(max-width:380px){.sv-controls{grid-template-columns:1fr}.sv-nav button{font-size:12px;padding:9px}.sv-stats{gap:6px}.sv-stats>div{padding:9px}.sv-stats strong{font-size:22px}}
+
+    input.duplicate-invalid { border-color:#dc2626!important; outline:2px solid #fecaca!important; }
+    .duplicate-field-error { color:#b91c1c; font-size:12px; font-weight:600; margin:5px 0 0; }
+    .duplicate-field-error[hidden] { display:none!important; }
+    .import-duplicate-error { background:#fef2f2; color:#b91c1c; font-weight:600; }
+    /* Bank identity marks: square symbols in the register, full logo in KYC. */
+    .sv-bank-ident{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.35;}
+    .sv-bank-name{min-width:0;overflow-wrap:anywhere;}
+    .sv-bank-logo{position:relative;display:grid;place-items:center;flex:0 0 34px;width:34px;height:30px;box-sizing:border-box;overflow:hidden;border-radius:6px;background:white;border:1px solid #e2e8f0;}
+    .sv-bank-logo-fallback{font-size:17px;line-height:1;text-align:center;}
+    .sv-bank-logo-image{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;visibility:hidden;background:white;}
+    .sv-bank-logo-image.sv-bank-logo-loaded{visibility:visible;}
+    .sv-profile-bank .sv-bank-logo{flex-basis:84px;width:84px;height:38px;padding:3px;}
+    .sv-profile-bank .sv-bank-ident{gap:8px;align-items:center;flex-wrap:wrap;}
+    .sv-profile-bank .sv-bank-name{font-size:13px;font-weight:650;flex:1 1 95px;}
+    @media(max-width:440px){.sv-profile-bank .sv-bank-logo{flex-basis:66px;width:66px;height:33px;}.sv-profile-bank .sv-bank-name{font-size:12px;}}
+
+    /* Employee ID-card attachment UI. Original raster image is displayed uncropped. */
+    .sv-profile-person.sv-has-id-card{grid-template-columns:96px minmax(0,1fr);align-items:center;}
+    .sv-id-card-thumb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:96px;padding:4px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#4338ca;cursor:pointer;font-size:10px;font-weight:650;}
+    .sv-id-card-thumb img{display:block;width:86px;height:104px;object-fit:contain;border-radius:4px;background:#fff;}
+    .sv-id-card-actions{margin-top:7px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+    .sv-id-card-actions button,.sv-id-card-file-label{font-size:11px;font-weight:650;padding:5px 8px;border:1px solid #c7d2fe;border-radius:6px;background:#eef2ff;color:#4338ca;cursor:pointer;}
+    .sv-id-card-actions button.sv-remove-card{border-color:#fecdd3;background:#fff1f2;color:#be123c;}
+    .sv-id-card-file-label input{display:none}
+    #idCardViewer,#idCardPackDialog,#idCardBulkDialog{border:1px solid #cbd5e1;border-radius:13px;background:#fff;color:#1e293b;padding:0;max-height:90vh;box-shadow:0 16px 40px #0f172a55;overflow:auto;}
+    #idCardViewer{width:min(640px,94vw);}
+    #idCardPackDialog{width:min(900px,95vw);} #idCardBulkDialog{width:min(980px,96vw);}
+    #idCardViewer::backdrop,#idCardPackDialog::backdrop,#idCardBulkDialog::backdrop{background:#0f172a99;}
+    .sv-card-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#17213d;color:white;}
+    .sv-card-dialog-header strong{font-size:15px;}
+    .sv-card-dialog-header button{background:transparent;color:white;border:0;font-size:24px;cursor:pointer;line-height:1;}
+    .sv-card-dialog-body{padding:13px 16px;}
+    .sv-card-dialog-body p{font-size:13px;line-height:1.5;margin:0 0 10px;}
+    #idCardFullImage{display:block;max-width:100%;max-height:64vh;object-fit:contain;margin:0 auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;}
+    .sv-card-dialog-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;flex-wrap:wrap;}
+    .sv-card-dialog-footer button,.sv-card-dialog-footer a{border:1px solid #cbd5e1;padding:8px 12px;border-radius:7px;background:white;color:#334155;font-weight:650;font-size:12px;cursor:pointer;text-decoration:none;}
+    .sv-card-dialog-footer .sv-card-primary{background:#4f46e5;color:white;border-color:#4f46e5;}
+    .sv-card-dialog-footer button:disabled{opacity:.45;cursor:not-allowed;}
+    #idCardPackTable,#idCardBulkTable{width:100%;border-collapse:collapse;font-size:12px;text-align:left;}
+    #idCardPackTable td,#idCardPackTable th,#idCardBulkTable td,#idCardBulkTable th{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle;}
+    #idCardPackTable th,#idCardBulkTable th{background:#f1f5f9;font-size:11px;position:sticky;top:0;}
+    .sv-bulk-emp-input{width:100%;min-width:170px;box-sizing:border-box;padding:7px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;background:#fff;color:#0f172a;}
+    .sv-bulk-src{font-size:11px;color:#64748b;overflow-wrap:anywhere;max-width:190px;}
+    .sv-card-linked{color:#047857;font-weight:650;}
+    .sv-card-missing{color:#b45309;font-weight:650;}
+    .sv-pack-photo{width:44px;height:64px;object-fit:contain;border-radius:5px;border:1px solid #e2e8f0;}
+    .sv-pack-review{color:#92400e;background:#fffbeb;}
+    .sv-pack-ok{color:#047857;font-weight:650;}
+    @media(max-width:440px){.sv-profile-person.sv-has-id-card{grid-template-columns:74px minmax(0,1fr);}.sv-id-card-thumb{width:74px;}.sv-id-card-thumb img{width:64px;height:88px;}}
+
+    /* Compact employee dossier. The overlay scrolls from its top when needed. */
+    #viewModal{position:fixed;inset:0;z-index:40;box-sizing:border-box;padding:12px;overflow:auto;align-items:flex-start;justify-content:center;background:rgba(15,23,42,.60);}
+    #viewModal.hidden{display:none;}
+    #viewModal.flex{display:flex;}
+    #printDossier{box-sizing:border-box;background:#fff;width:100%;max-width:620px;margin:auto;flex:none;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden;box-shadow:0 16px 48px #0f172a40;color:#1e293b;}
+    .sv-profile-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#17213d;color:#fff;}
+    .sv-profile-header h3{margin:0;font-size:14px;font-weight:750;line-height:1.25;letter-spacing:.025em;}
+    .sv-profile-header p{margin:3px 0 0;color:#cbd5e1;font-size:11px;line-height:1.35;}
+    .sv-profile-close{flex:none;width:30px;height:30px;line-height:1;font-size:23px;border:0;border-radius:6px;background:transparent;color:#cbd5e1;cursor:pointer;}
+    .sv-profile-close:hover{background:#ffffff18;color:#fff;}
+    #dossierContent{padding:14px 16px;font-size:13px;}
+    .sv-profile-person{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;}
+    .sv-profile-avatar{display:grid;place-items:center;width:70px;height:70px;box-sizing:border-box;border:1px solid #c7d2fe;border-radius:11px;background:#eef2ff;color:#4338ca;font-size:27px;font-weight:750;object-fit:cover;}
+    .sv-profile-person h2{font-size:18px;line-height:1.25;margin:4px 0 3px;font-weight:750;overflow-wrap:anywhere;color:#0f172a;}
+    .sv-profile-id{display:inline-block;font:700 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef2ff;color:#4338ca;padding:3px 7px;border-radius:5px;}
+    .sv-profile-person p{font-size:12px;line-height:1.4;color:#475569;margin:2px 0;overflow-wrap:anywhere;}
+    .sv-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+    .sv-profile-field{min-width:0;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;overflow-wrap:anywhere;}
+    .sv-profile-label{display:block;color:#64748b;font-size:10px;line-height:1.3;font-weight:650;margin-bottom:3px;}
+    .sv-profile-value{font-size:13px;font-weight:650;line-height:1.35;color:#1e293b;}
+    .sv-profile-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;}
+    .sv-profile-bank{grid-column:1/-1;padding:10px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;}
+    .sv-profile-bank-title{margin:0 0 7px;font-size:10px;font-weight:750;letter-spacing:.035em;color:#64748b;text-transform:uppercase;}
+    .sv-profile-bank-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 12px;align-items:start;}
+    .sv-profile-bank-grid>div{min-width:0;overflow-wrap:anywhere;}
+    .sv-profile-bank-grid .sv-profile-wide{grid-column:1/-1;}
+    .sv-profile-source{grid-column:1/-1;}
+    .sv-profile-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;}
+    .sv-profile-footer button{font-size:12px;font-weight:650;line-height:1.35;padding:8px 12px;border:0;border-radius:7px;cursor:pointer;}
+    .sv-profile-footer .sv-profile-print{background:#4f46e5;color:white;}
+    .sv-profile-footer .sv-profile-dismiss{background:transparent;color:#475569;}
+    @media(max-width:440px){
+      #viewModal{padding:7px;}
+      #dossierContent{padding:11px;}
+      .sv-profile-header,.sv-profile-footer{padding:9px 11px;}
+      .sv-profile-person{grid-template-columns:52px minmax(0,1fr);gap:9px;}
+      .sv-profile-avatar{width:52px;height:52px;font-size:22px;}
+      .sv-profile-person h2{font-size:16px;}
+      .sv-profile-grid{gap:6px;}
+      .sv-profile-field{padding:7px;}
+      .sv-profile-bank-grid{gap:7px;}
+      .sv-profile-value{font-size:12px;}
+    }
+    @media print{
+      #viewModal{position:static;overflow:visible;background:transparent;padding:0;}
+      #printDossier{max-width:none;margin:0;break-inside:avoid;}
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printDossier, #printDossier * { visibility: visible; }
+      #printDossier {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  
+    /* ===== StaffVault CRM — Mobile view layer ===== */
+    html,body{overflow-x:hidden;max-width:100vw;}
+    body{padding-bottom:calc(66px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;}
+    .sv-bottom-nav{display:none;}
+    .sv-help-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #334155;border-radius:8px;padding:9px 12px;background:#1e293b;color:#e2e8f0;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;}
+    .sv-help-btn:hover{background:#334155;color:#fff;}
+    #helpDialog{box-sizing:border-box;width:min(420px,94vw);border:1px solid #e2e8f0;border-radius:14px;padding:0;background:#fff;color:#1e293b;box-shadow:0 20px 60px #0f172a55;}
+    #helpDialog::backdrop{background:#0f172a99;}
+    .sv-help-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#0f172a;color:#fff;}
+    .sv-help-head strong{font-size:16px;}
+    .sv-help-head button{background:none;border:0;color:#cbd5e1;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;}
+    .sv-help-body{padding:16px 18px;font-size:14px;line-height:1.6;}
+    .sv-help-body p{margin:0 0 10px;}
+    .sv-help-call{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;text-decoration:none;font-size:15px;}
+    .sv-app-footer{padding:14px 16px 18px;text-align:center;font-size:12px;color:#64748b;}
+    @media(max-width:700px){
+      /* Compact sticky header, actions in tidy 2-col grid */
+      header .max-w-7xl{padding:10px 12px !important;gap:10px !important;}
+      header h1{font-size:16px !important;line-height:1.25;}
+      header p{font-size:11px !important;}
+      header .w-10{width:36px;height:36px;flex:none;}
+      header .max-w-7xl>div:last-child{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+      header .max-w-7xl>div:last-child>*{min-height:44px;justify-content:center;font-size:12.5px !important;padding:8px 6px !important;text-align:center;}
+      header .hidden.sm\:inline{display:inline !important;}
+      /* Top tabs replaced by bottom nav */
+      .sv-nav{display:none !important;}
+      main#employeeSection{padding:14px 12px 8px !important;}
+      /* Stats compact 3-col */
+      #employeeSection>div:first-child{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;margin-bottom:14px !important;}
+      #employeeSection>div:first-child>div{flex-direction:column;align-items:flex-start;gap:6px;padding:10px !important;}
+      #employeeSection>div:first-child .w-12{width:34px;height:34px;font-size:15px;}
+      #employeeSection>div:first-child p.text-2xl{font-size:20px !important;}
+      #employeeSection>div:first-child p.text-xs{font-size:10px !important;line-height:1.35;}
+      /* Filters stacked full width */
+      #employeeSection .bg-white.rounded-xl.p-4{padding:12px !important;}
+      #searchInput,#bankFilter,#cardFilter{min-height:46px;font-size:16px !important;width:100% !important;}
+      #maskToggleBtn{min-height:46px;justify-content:center;width:100%;}
+      /* Employee table -> cards */
+      #employeeDatabaseTable{min-width:0 !important;font-size:13.5px;}
+      #employeeDatabaseTable colgroup{display:none;}
+      #employeeDatabaseTable thead{display:none;}
+      #employeeDatabaseTable tbody tr{display:block;margin:10px;border:1px solid #e2e8f0;border-radius:12px;padding:4px 12px;background:#fff;box-shadow:0 1px 2px #0f172a0d;}
+      #employeeDatabaseTable tbody td{display:block;padding:8px 0 !important;border-right:0 !important;border-bottom:1px solid #f1f5f9;}
+      #employeeDatabaseTable tbody td:last-child{border-bottom:0;}
+      #employeeDatabaseTable td.sv-emp-id{padding-top:10px !important;}
+      #employeeDatabaseTable .sv-emp-id-value{font-size:15px;}
+      #employeeDatabaseTable .sv-emp-name{font-size:16px;}
+      #employeeDatabaseTable .sv-emp-action-row{justify-content:flex-end;gap:8px;}
+      #employeeDatabaseTable .sv-emp-action{min-width:48px;min-height:48px;font-size:18px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;}
+      /* Attendance cards */
+      .sv-att{padding:14px 12px 20px;}
+      .sv-controls{grid-template-columns:1fr 1fr;padding:12px;gap:10px;}
+      .sv-att input,.sv-att select{min-height:46px;font-size:16px;}
+      .sv-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+      .sv-stats>div{padding:10px;}
+      .sv-stats strong{font-size:21px;}
+      .sv-actions{flex-direction:column;align-items:stretch;}
+      .sv-actions input{max-width:none;min-width:0;}
+      .sv-btn{min-height:46px;font-size:14px;}
+      .sv-table{min-width:0;font-size:13.5px;}
+      .sv-table thead{display:none;}
+      .sv-table tbody tr{display:block;margin:10px;border:1px solid #e2e8f0;border-radius:12px;padding:6px 12px;background:#fff;}
+      .sv-table tbody td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 !important;border-top:0;border-bottom:1px solid #f1f5f9;text-align:right;}
+      .sv-table tbody td:last-child{border-bottom:0;min-width:0;}
+      .sv-table tbody td::before{content:attr(data-label);font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.03em;text-align:left;flex:none;}
+      .sv-table tbody td select{width:auto;min-width:150px;min-height:46px;font-size:15px;}
+      /* Full-screen modals */
+      #formModal{padding:0 !important;}
+      #formModal>div{max-width:none !important;width:100%;min-height:100dvh;margin:0 !important;border-radius:0 !important;}
+      #employeeForm{max-height:none !important;padding:16px !important;}
+      #employeeForm input,#employeeForm select,#employeeForm textarea{font-size:16px !important;min-height:46px;}
+      #viewModal{padding:0;}
+      #printDossier{max-width:none;min-height:100dvh;border-radius:0;border:0;}
+      #idCardViewer,#idCardPackDialog,#idCardBulkDialog,#deleteAllDialog,#helpDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;margin:0;}
+      .sv-card-dialog-footer button,.sv-card-dialog-footer a,.sv-delete-secondary,.sv-delete-danger{min-height:46px;display:inline-flex;align-items:center;justify-content:center;}
+      .sv-id-card-actions button,.sv-id-card-file-label{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;}
+      .sv-dash-metric{min-height:56px;}
+      .sv-dash-fields input,.sv-dash-fields select{min-height:46px;font-size:16px;}
+      /* Bottom navigation */
+      .sv-bottom-nav{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0f172a;border-top:1px solid #1e293b;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px #0f172a33;}
+      .sv-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;background:none;border:0;color:#94a3b8;font-size:12px;font-weight:650;cursor:pointer;}
+      .sv-bottom-nav button i{font-size:19px;}
+      .sv-bottom-nav button.sv-active{color:#fff;}
+      .sv-bottom-nav button.sv-active i{color:#60a5fa;}
+    }
+    @media(min-width:701px){body{padding-bottom:0;}}
+
+  
+    /* Critical-layout fallbacks (work even if Tailwind CDN is slow/blocked) */
+    .hidden{display:none !important;}
+    header{background:#0f172a;color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px #0f172a33;}
+    header .max-w-7xl{max-width:80rem;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;}
+    header .max-w-7xl>div:first-child{display:flex;align-items:center;gap:12px;min-width:0;}
+    header .max-w-7xl>div:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
+    header h1{margin:0;font-size:20px;font-weight:700;}
+    header p{margin:2px 0 0;font-size:12px;color:#94a3b8;}
+    header button,header label{box-sizing:border-box;}
+    main#employeeSection{max-width:80rem;margin:0 auto;width:100%;box-sizing:border-box;padding:24px 16px;}
+    #employeeSection>div:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px;}
+    #employeeSection>div:first-child>div{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px;box-sizing:border-box;min-width:0;}
+    @media(max-width:700px){
+      header .max-w-7xl>div:last-child>*{min-width:0;overflow:hidden;}
+      header .max-w-7xl>div:last-child span{white-space:normal;overflow-wrap:anywhere;}
+      #employeeSection>div:first-child>div{overflow:hidden;}
+    }
+
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner">
+          <i class="fa-solid fa-id-card-clip text-lg text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Dharam Engineering Pvt Ltd.</h1>
+          <p class="text-xs text-slate-400">Employee Records, KYC & Attendance</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-700" title="Restore JSON Backup">
+          <i class="fa-solid fa-upload text-indigo-400"></i>
+          <span class="hidden sm:inline">Restore Backup</span>
+          <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </label>
+        <button onclick="exportBackup()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-700" title="Download Full Backup (with Photos)">
+          <i class="fa-solid fa-download text-emerald-400"></i>
+          <span class="hidden sm:inline">Backup JSON</span>
+        </button>
+        <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2" style="cursor:pointer;background:#059669;color:white;padding:9px 13px;border-radius:8px">
+          <i class="fa-solid fa-file-excel"></i><span>Import Excel / CSV</span><input type="file" id="excelInput" accept=".xlsx,.csv" style="display:none" onchange="openExcelImport(event)" />
+        </label>
+        <button onclick="exportCSV()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-700">
+          <i class="fa-solid fa-file-csv text-amber-400"></i>
+          <span>Export CSV</span>
+        </button>
+        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-700" title="Bulk import ID cards: PDF (merged bhi), JPEG, PNG, WebP, ZIP ya matched JSON pack">
+          <i class="fa-solid fa-id-card text-indigo-400"></i><span>Import ID Cards</span><input type="file" id="idCardPackInput" multiple accept=".json,.pdf,.jpg,.jpeg,.png,.webp,.zip,application/json,application/pdf,image/jpeg,image/png,image/webp,application/zip" style="display:none" onchange="openIdCardImport(event)" />
+        </label>
+        <button type="button" id="deleteAllDataButton" onclick="openDeleteAllDialog()" title="Delete all local employee and attendance data">
+          <i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Delete All Data</span>
+        </button>
+        <button type="button" class="sv-help-btn" onclick="document.getElementById('helpDialog').showModal()" title="Help & Support">
+          <i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>Help</span>
+        </button>
+        <button onclick="openFormModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Add Employee</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sv-nav" aria-label="CRM sections">
+    <button type="button" id="employeesTab" aria-selected="true" onclick="showSection('employees')"><i class="fa-solid fa-users"></i> Employee Database</button>
+    <button type="button" id="attendanceTab" aria-selected="false" onclick="showSection('attendance')"><i class="fa-solid fa-calendar-check"></i> Attendance</button>
+  </nav>
+  <section id="attendanceSection" class="sv-att" hidden aria-labelledby="attendanceTitle">
+    <div class="sv-att-head">
+      <div><h2 id="attendanceTitle">Daily Attendance</h2><p>Choose a date and shift. Attendance is saved when you change a status.</p></div>
+      <button type="button" class="sv-btn" onclick="exportAttendance()">Export visible CSV</button>
+    </div>
+    <div class="sv-controls">
+      <label>Date <input id="attendanceDate" type="date" onchange="renderAttendance()"></label>
+      <label>Shift <select id="attendanceShift" onchange="renderAttendance()"><option value="Day">Day Shift</option><option value="Night">Night Shift</option><option value="Both">Both Shifts</option></select></label>
+      <label>Division / Source <select id="attendanceDivision" onchange="renderAttendance()"><option value="">All divisions</option></select></label>
+      <label>Attendance Status <select id="attendanceFilter" onchange="renderAttendance()"><option value="">All statuses</option><option value="P">Present</option><option value="A">Absent</option><option value="H">Half Day</option><option value="L">Leave</option><option value="U">Not marked</option></select></label>
+    </div>
+    <div class="sv-stats" id="attendanceStats" aria-live="polite">
+      <div><small>Present</small><strong id="attPresent" class="sv-green">0</strong></div>
+      <div><small>Absent</small><strong id="attAbsent" class="sv-red">0</strong></div>
+      <div><small>Half Day</small><strong id="attHalf" class="sv-amber">0</strong></div>
+      <div><small>Leave</small><strong id="attLeave">0</strong></div>
+      <div><small>Not marked</small><strong id="attUnmarked">0</strong></div>
+    </div>
+    <div class="sv-actions">
+      <input id="attendanceSearch" type="search" placeholder="Search employee name or ID..." aria-label="Search attendance" oninput="renderAttendance()">
+      <button type="button" class="sv-btn sv-primary" id="bulkPresent" onclick="markVisiblePresent()">Mark visible unmarked Present</button>
+    </div>
+    <p class="sv-note" id="attendanceMessage" role="status">No status is assigned until you mark it.</p>
+    <div class="sv-table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Employee ID</th><th>Employee name</th><th>Designation</th><th>Division</th><th>Shift</th><th>Attendance</th></tr></thead>
+        <tbody id="attendanceRows"></tbody>
+      </table>
+      <p id="attendanceEmpty" class="sv-empty" hidden>No employees match the selected date and filters.</p>
+    </div>
+    <div class="sv-att-footer"><span id="attendanceCount">0 rows</span><span>Backup JSON includes employee and attendance records.</span></div>
+  </section>
+
+  <!-- Main Content -->
+  <main id="employeeSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Employees</p>
+          <p id="statTotal" class="text-2xl font-bold text-slate-900">0</p>
+          <p id="statCards" class="text-xs font-medium text-slate-500">ID cards linked: 0</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase">Linked Banks</p>
+          <p id="statBanks" class="text-2xl font-bold text-slate-900">0</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase">KYC & UAN Details Present</p>
+          <p id="statVerified" class="text-2xl font-bold text-slate-900">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date-wise attendance summary on the Employee Database dashboard -->
+    <section id="dashboardAttendanceCard" class="sv-dash-att" aria-labelledby="dashboardAttendanceTitle">
+      <div class="sv-dash-heading">
+        <div class="sv-dash-calendar"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
+        <div><h2 id="dashboardAttendanceTitle">Daily Attendance</h2><p id="dashboardAttendanceNote" aria-live="polite">Select a date and shift.</p></div>
+      </div>
+      <div class="sv-dash-fields">
+        <label for="dashboardDate">Date <input id="dashboardDate" type="date" onchange="changeDashboardAttendance()"></label>
+        <label for="dashboardShift">Shift <select id="dashboardShift" onchange="changeDashboardAttendance()"><option value="Day">Day Shift</option><option value="Night">Night Shift</option><option value="Both">Both Shifts</option></select></label>
+      </div>
+      <div class="sv-dash-counts">
+        <button id="dashboardPresentButton" type="button" class="sv-dash-metric sv-dash-present" onclick="openDashboardAttendance('P')" title="View present employees">
+          <span><i class="fa-solid fa-user-check" aria-hidden="true"></i> Total Present</span><strong id="dashboardPresent">0</strong>
+        </button>
+        <button id="dashboardAbsentButton" type="button" class="sv-dash-metric sv-dash-absent" onclick="openDashboardAttendance('A')" title="View absent employees">
+          <span><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> Total Absent</span><strong id="dashboardAbsent">0</strong>
+        </button>
+      </div>
+    </section>
+
+    <!-- Filters & Search -->
+    <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm mb-6 flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div class="relative w-full sm:w-96">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Name, ID, UAN, Aadhaar, Mobile, IFSC..."
+          class="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+      </div>
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <select id="bankFilter" onchange="renderTable()" class="w-full sm:w-52 px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="">All Banks</option>
+        </select>
+        <select id="cardFilter" onchange="renderTable()" class="w-full sm:w-44 px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="ID card filter">
+          <option value="">All ID Cards</option>
+          <option value="with">ID Card Linked</option>
+          <option value="without">ID Card Missing</option>
+        </select>
+        <button onclick="toggleGlobalMask()" id="maskToggleBtn" class="px-3 py-2 text-sm border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-700 flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-regular fa-eye"></i>
+          <span>Show All IDs</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table id="employeeDatabaseTable" class="w-full text-left border-collapse" aria-label="Employee Database">
+          <colgroup>
+            <col style="width:11%"><col style="width:25%"><col style="width:18%"><col style="width:16%"><col style="width:20%"><col style="width:10%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">ID NUMBER</th>
+              <th scope="col">NAME &amp; DOB</th>
+              <th scope="col">UAN &amp; AADHAAR CARD</th>
+              <th scope="col">FATHER NAME</th>
+              <th scope="col">BANK &amp; ACCOUNT DETAILS</th>
+              <th scope="col" class="sv-emp-actions">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTableBody" class="divide-y divide-slate-200 text-sm">
+          </tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="hidden py-14 text-center px-4">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-800">No Employee Records Found</h3>
+        <p class="text-sm text-slate-500 mt-1">Click "Add Employee" to register a new employee with photo and KYC details.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Employee Modal -->
+  <div id="formModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden my-8">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h2 id="formModalTitle" class="text-lg font-bold">Add New Employee</h2>
+        <button onclick="closeFormModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <form id="employeeForm" onsubmit="saveEmployee(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <!-- Photo Upload Section -->
+        <div class="flex flex-col sm:flex-row items-center gap-5 p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+          <div class="relative w-24 h-24 rounded-xl overflow-hidden bg-slate-200 border border-slate-300 shrink-0 flex items-center justify-center">
+            <img id="photoPreview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
+            <i id="photoPlaceholder" class="fa-solid fa-user text-3xl text-slate-400"></i>
+          </div>
+          <div class="text-center sm:text-left flex-1">
+            <label class="block text-sm font-semibold text-slate-800 mb-1">Employee Photograph</label>
+            <p class="text-xs text-slate-500 mb-3">Upload JPG, PNG, or WEBP. Auto-compressed to 240×240px for fast local storage.</p>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+              <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-camera"></i>
+                <span>Choose Photo</span>
+                <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+              </label>
+              <button type="button" onclick="clearPhoto()" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal & Identity Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Employee ID No.</label>
+            <input type="text" id="empId" placeholder="e.g. EMP-1001" aria-describedby="empIdError" oninput="validateDuplicateFields()" onblur="validateDuplicateFields()"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <p id="empIdError" class="duplicate-field-error" role="alert" hidden></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">UAN No. (12 Digits)</label>
+            <input type="text" id="uanNo" maxlength="12" pattern="\d{12}" placeholder="e.g. 100987654321"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name *</label>
+            <input type="text" id="empName" required placeholder="e.g. Rajesh Kumar Sharma"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Father's Name</label>
+            <input type="text" id="fatherName" placeholder="e.g. Suresh Chand Sharma"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Date of Birth (DOB)</label>
+            <input type="date" id="dob"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Mobile 1 (10 Digits)</label>
+            <input type="tel" id="mobileNo" maxlength="10" pattern="\d{10}" placeholder="e.g. 9876543210"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="mobileNo2" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Mobile 2 / Emergency Mobile (10 Digits)</label>
+            <input type="tel" id="mobileNo2" maxlength="10" pattern="\d{10}" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="category" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Skill Category</label>
+            <input type="text" id="category" list="employeeCategoryOptions" placeholder="Select or enter category" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <datalist id="employeeCategoryOptions"><option value="Highly Skilled"></option><option value="Skilled"></option><option value="Semi-Skilled"></option><option value="Unskilled"></option></datalist>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Aadhaar Card No. (12 Digits)</label>
+            <input type="text" id="aadhaarNo" inputmode="numeric" pattern="\d{12}" placeholder="e.g. 451289652314" aria-describedby="aadhaarNoError" oninput="this.value=normalizeAadhaarInput(this.value); validateDuplicateFields()" onblur="validateDuplicateFields()"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <p id="aadhaarNoError" class="duplicate-field-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <!-- Bank Details -->
+        <div class="pt-2 border-t border-slate-200">
+          <h3 class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">Bank Account Information</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Bank Account No.</label>
+              <input type="text" id="bankAcNo" placeholder="e.g. 329845120098"
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">IFSC Code</label>
+              <input type="text" id="ifscCode" maxlength="11" placeholder="e.g. SBIN0001234" oninput="this.value = this.value.toUpperCase()"
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Bank Name</label>
+              <input type="text" id="bankName" placeholder="e.g. State Bank of India"
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200"><div><label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Designation</label><input type="text" id="designation" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" /></div><div><label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Additional Emergency Contact (optional)</label><input type="text" id="emergencyMobile" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" /></div><div><label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Beneficiary / Account Holder Name</label><input type="text" id="beneficiaryName" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" /></div><div><label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Comment</label><input type="text" id="comment" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" /></div><div><label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Source Sheet / Division</label><input type="text" id="sourceSheet" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" /></div></div>
+        <div class="pt-4 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" onclick="closeFormModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Save Employee Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Employee ID Card / Profile Modal -->
+  <div id="viewModal" class="fixed inset-0 z-40 hidden items-center justify-center overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div id="printDossier">
+      <div class="sv-profile-header">
+        <div>
+          <h3 id="profileTitle">EMPLOYEE KYC PROFILE</h3>
+          <p>Dharam Engineering Pvt Ltd.</p>
+        </div>
+        <button type="button" onclick="closeViewModal()" class="sv-profile-close no-print" aria-label="Close profile">&times;</button>
+      </div>
+      <div id="dossierContent"></div>
+      <div class="sv-profile-footer no-print">
+        <button type="button" onclick="closeViewModal()" class="sv-profile-dismiss">Close</button>
+        <button type="button" onclick="window.print()" class="sv-profile-print">
+          <i class="fa-solid fa-print" aria-hidden="true"></i> Print ID Card / Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="idCardViewer" aria-labelledby="idCardViewerTitle" onclose="clearIdCardViewer()">
+    <div class="sv-card-dialog-header"><strong id="idCardViewerTitle">Employee ID Card</strong><button type="button" aria-label="Close" onclick="byId('idCardViewer').close()">×</button></div>
+    <div class="sv-card-dialog-body"><p id="idCardViewerInfo"></p><img id="idCardFullImage" alt="Uploaded employee ID card" /></div>
+    <div class="sv-card-dialog-footer"><button type="button" onclick="byId('idCardViewer').close()">Close</button><a id="idCardDownload" class="sv-card-primary" download>Download ID Card</a></div>
+  </dialog>
+  <dialog id="idCardPackDialog" aria-labelledby="idCardPackTitle" onclose="clearIdCardPack()">
+    <div class="sv-card-dialog-header"><strong id="idCardPackTitle">Import ID Cards — Match Preview</strong><button type="button" aria-label="Close" onclick="byId('idCardPackDialog').close()">×</button></div>
+    <div class="sv-card-dialog-body">
+      <p>Only existing employees with a matching ID and name can be linked. Review any spelling differences and select only confirmed cards. No employee or attendance fields will be replaced.</p>
+      <p id="idCardPackSummary" role="status" style="font-weight:650;color:#4338ca"></p>
+      <div style="max-height:52vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px"><table id="idCardPackTable"><thead><tr><th>Link</th><th>Card</th><th>Card name / ID</th><th>CRM employee</th><th>Match status</th></tr></thead><tbody id="idCardPackBody"></tbody></table></div>
+    </div>
+    <div class="sv-card-dialog-footer"><button type="button" onclick="byId('idCardPackDialog').close()">Cancel</button><button type="button" id="commitIdCardPack" class="sv-card-primary" onclick="commitCardPack()" disabled>Link selected cards</button></div>
+  </dialog>
+
+  <dialog id="idCardBulkDialog" aria-labelledby="idCardBulkTitle" onclose="clearIdCardBulk()">
+    <div class="sv-card-dialog-header"><strong id="idCardBulkTitle">Import ID Cards — Preview</strong><button type="button" aria-label="Close" onclick="byId('idCardBulkDialog').close()">×</button></div>
+    <div class="sv-card-dialog-body">
+      <p>Har card ke saamne CRM employee check karein. <strong>Ready</strong> wale pehle se tick hain. Naam/ID mein doubt ho, ya employee ke paas pehle se card ho, to woh tick nahi hoga — confirm karke hi tick karein. Employee badalna ho to naam ya ID type karke list se chunein. Koi employee detail ya attendance nahi badlegi.</p>
+      <p id="idCardBulkSummary" role="status" style="font-weight:650;color:#4338ca"></p>
+      <datalist id="idCardBulkEmployees"></datalist>
+      <div style="max-height:52vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px"><table id="idCardBulkTable"><thead><tr><th>Link</th><th>Card</th><th>Source file / page</th><th>CRM employee (search)</th><th>Match status</th></tr></thead><tbody id="idCardBulkBody"></tbody></table></div>
+    </div>
+    <div class="sv-card-dialog-footer"><button type="button" onclick="byId('idCardBulkDialog').close()">Cancel</button><button type="button" id="commitIdCardBulk" class="sv-card-primary" onclick="commitIdCardBulk()" disabled>Link selected cards</button></div>
+  </dialog>
+
+  <dialog id="deleteAllDialog" aria-labelledby="deleteAllTitle" aria-describedby="deleteAllWarning">
+    <div class="sv-delete-header">
+      <h2 id="deleteAllTitle">Delete All Data</h2>
+      <button type="button" aria-label="Close" onclick="byId('deleteAllDialog').close()">×</button>
+    </div>
+    <div class="sv-delete-body">
+      <p id="deleteAllWarning"><strong>This cannot be undone without a backup.</strong> All employee details, photos, KYC information and attendance records saved in this CRM on this browser will be deleted.</p>
+      <div id="deleteAllCounts" class="sv-delete-counts"></div>
+      <p class="sv-delete-note">Close other open copies of the CRM first. Download a backup if you may need your records again. Existing downloaded Excel/JSON files are not deleted.</p>
+      <button type="button" class="sv-delete-secondary" id="deleteAllBackup" onclick="exportBackup()"><i class="fa-solid fa-download" aria-hidden="true"></i> Download Backup JSON</button>
+      <label for="deleteAllConfirmText">Type <strong>DELETE ALL</strong> to enable permanent deletion.</label>
+      <input id="deleteAllConfirmText" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE ALL" oninput="syncDeleteAllConfirmation()" />
+      <p id="deleteAllError" role="alert" class="sv-delete-error" hidden></p>
+      <div class="sv-delete-buttons">
+        <button type="button" class="sv-delete-secondary" onclick="byId('deleteAllDialog').close()">Cancel</button>
+        <button type="button" id="confirmDeleteAllButton" class="sv-delete-danger" onclick="confirmDeleteAllData()" disabled>Delete All Data Permanently</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="excelModal" style="width:min(960px,94vw);max-height:90vh;border:1px solid #cbd5e1;border-radius:16px;padding:0;color:#1e293b;background:white;box-shadow:0 20px 60px #0f172a55">
+    <div style="background:#0f172a;color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center"><strong>Import Excel / CSV — Preview</strong><button onclick="document.getElementById('excelModal').close()" style="color:white;font-size:24px;background:none;border:none;cursor:pointer">×</button></div>
+    <div style="padding:20px;display:grid;gap:12px"><p style="margin:0;font-size:13px">Select the sheet and import mode. Add New Employees blocks duplicates. Fill Missing IDs Only repairs blank IDs. Fill Missing Category & Mobiles and Fill Missing Bank Details update only blank fields in matched existing records. Update Beneficiary Names copies the mapped Account Holder Name without changing other details. Confirm the bank column mapping if needed.</p>
+      <label for="importMode" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:650;color:#334155">Import mode
+        <select id="importMode" onchange="refreshImport()" style="border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;background:white;font-size:13px">
+          <option value="new">Add New Employees</option>
+          <option value="repair">Fill Missing IDs Only</option>
+          <option value="profile">Fill Missing Category &amp; Mobiles</option>
+          <option value="bank">Fill Missing Bank Details</option>
+          <option value="holder">Update Beneficiary Names (Account Holder)</option>
+        </select>
+      </label>
+      <div id="sheetChoices" style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px"></div>
+      <details id="bankMappingPanel" style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:13px;color:#334155"><summary style="cursor:pointer;font-weight:650">Bank column mapping (verify account number and Account Holder Name)</summary><div id="bankMappingControls" style="margin-top:8px"></div></details>
+      <div id="importSummary" style="background:#f1f5f9;padding:12px;border-radius:8px;font-size:13px" role="status"></div>
+      <div style="overflow:auto;max-height:44vh;border:1px solid #e2e8f0;border-radius:8px"><table class="import-table" style="width:100%;border-collapse:collapse;text-align:left;font-size:13px"><thead style="position:sticky;top:0;background:#e2e8f0"><tr><th>Sheet / row</th><th>Name</th><th>ID</th><th>Status</th><th>Notes</th></tr></thead><tbody id="importPreviewBody"></tbody></table></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px"><button onclick="document.getElementById('excelModal').close()" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer">Cancel</button><button id="commitImport" onclick="commitExcelImport()" disabled style="background:#059669;color:white;padding:10px 16px;border-radius:8px;cursor:pointer">Import selected records</button></div>
+    </div>
+  </dialog>
+  <style>#excelModal::backdrop{background:#0f172a99}.import-table th,.import-table td{padding:8px 10px;border-bottom:1px solid #e2e8f0}#commitImport:disabled{opacity:.45;cursor:not-allowed}</style>
+  <script>
+    const LEGACY_STORAGE_KEY = 'staffvault_employees_v1';
+    const STORAGE_KEY = 'staffvault_crm_v2';
+    let employees = [];
+    let currentPhotoDataUrl = '';
+    let showUnmasked = false;
+
+    async function init() {
+      byId('attendanceDate').value=todayLocal();
+      try {
+        const stored=localStorage.getItem(STORAGE_KEY),legacy=localStorage.getItem(LEGACY_STORAGE_KEY);
+        if(stored){
+          const parsed=JSON.parse(stored);
+          if(!parsed||!Array.isArray(parsed.employees))throw Error('Invalid saved database.');
+          employees=keyedEmployees(parsed.employees);
+          attendance=validateAttendanceRecords(parsed.attendance);
+        }else if(legacy){
+          const parsed=JSON.parse(legacy);
+          if(!Array.isArray(parsed))throw Error('Invalid older employee database.');
+          employees=keyedEmployees(parsed);
+        }
+        appReady=true;
+        // ID-card images live in IndexedDB (large storage). Any card image
+        // still inside localStorage from the older CRM is migrated there,
+        // then localStorage is rewritten without card images.
+        await loadCardsIntoEmployees();
+        await persistState();
+      }catch(err){
+        appReady=false;
+        alert('Dharam Engineering Pvt Ltd. could not load or save the local database. Existing saved data was not deleted. Restore a valid Backup JSON or check browser storage. '+err.message);
+      }
+      renderTable();
+      renderAttendance();
+    }
+
+    function maskNumber(str, visibleCount = 4) {
+      if (!str) return '-';
+      if (showUnmasked || str.length <= visibleCount) return str;
+      return '•'.repeat(str.length - visibleCount) + str.slice(-visibleCount);
+    }
+
+    function formatAadhaar(num) {
+      if (!num) return '-';
+      const clean = num.replace(/\s+/g, '');
+      if (!showUnmasked) {
+        return 'XXXX XXXX ' + clean.slice(-4);
+      }
+      return clean.replace(/(\d{4})(?=\d)/g, '$1 ');
+    }
+
+    function toggleGlobalMask() {
+      showUnmasked = !showUnmasked;
+      const btn = document.getElementById('maskToggleBtn');
+      btn.innerHTML = showUnmasked
+        ? '<i class="fa-regular fa-eye-slash"></i><span>Mask IDs</span>'
+        : '<i class="fa-regular fa-eye"></i><span>Show All IDs</span>';
+      renderTable();
+    }
+
+    function updateStatsAndFilters() {
+      document.getElementById('statTotal').textContent = employees.length;
+      const linkedCards=employees.filter(e=>validIdCardImage(e.idCardImage)).length;
+      document.getElementById('statCards').textContent='ID cards linked: '+linkedCards+' / '+employees.length;
+      const banks = [...new Set(employees.map(e => e.bankName.trim()).filter(Boolean))];
+      document.getElementById('statBanks').textContent = banks.length;
+      const verified = employees.filter(e => /^\d{12}$/.test(e.uanNo) && /^\d{12}$/.test(e.aadhaarNo) && e.bankAcNo).length;
+      document.getElementById('statVerified').textContent = verified;
+
+      const bankFilter = document.getElementById('bankFilter');
+      const currentVal = bankFilter.value;
+      bankFilter.innerHTML = '<option value="">All Banks</option>' +
+        banks.sort().map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      bankFilter.value = currentVal;
+    }
+
+    function renderTable() {
+      updateStatsAndFilters();
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const bankVal = document.getElementById('bankFilter').value;
+      const cardVal = document.getElementById('cardFilter')?.value||'';
+
+      const filtered = employees.map((emp, index) => ({ ...emp, originalIndex: index }))
+        .filter(emp => {
+          const matchesBank = !bankVal || emp.bankName.trim() === bankVal;
+          const matchesQuery = !query || [
+            emp.empId, emp.name, emp.fatherName, emp.uanNo,
+            emp.aadhaarNo, emp.mobileNo, emp.mobileNo2, emp.category, emp.bankAcNo, emp.ifscCode, emp.bankName, emp.designation, emp.sourceSheet, emp.comment, emp.beneficiaryName, emp.emergencyMobile
+          ].some(val => (val || '').toLowerCase().includes(query));
+          const hasCard=validIdCardImage(emp.idCardImage);
+          const matchesCard=!cardVal||(cardVal==='with'?hasCard:!hasCard);
+          return matchesBank && matchesCard && matchesQuery;
+        });
+
+      const tbody = document.getElementById('employeeTableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(emp => {
+        return `
+          <tr>
+            <td class="sv-emp-id"><span class="sv-emp-id-value">${esc(emp.empId || '—')}</span></td>
+            <td>
+              <div class="sv-emp-name">${esc(emp.name || '—')}</div>
+              <div class="sv-emp-sub">DOB: ${esc(emp.dob || '—')}</div>
+              <div class="sv-emp-category">Category: <strong>${esc(emp.category || '—')}</strong></div>
+              ${(emp.designation || emp.sourceSheet) ? `<div class="sv-emp-meta">${esc([emp.designation,emp.sourceSheet].filter(Boolean).join(' · '))}</div>` : ''}
+              <div class="sv-emp-meta ${validIdCardImage(emp.idCardImage)?'sv-card-linked':'sv-card-missing'}">${validIdCardImage(emp.idCardImage)?'ID card linked':'ID card missing'}</div>
+            </td>
+            <td>
+              <div class="sv-emp-sub">UAN: <span class="sv-emp-value">${esc(emp.uanNo || '—')}</span></div>
+              <div class="sv-emp-sub">Aadhaar: <span class="sv-emp-value">${esc(formatAadhaar(emp.aadhaarNo))}</span></div>
+            </td>
+            <td><span class="sv-emp-father">${esc(emp.fatherName || '—')}</span></td>
+            <td>
+              <div class="sv-emp-bank">${bankIdentityHtml(emp.bankName)}</div>
+              <div class="sv-emp-sub">A/C: <span class="sv-emp-value">${esc(maskNumber(emp.bankAcNo))}</span></div>
+              <div class="sv-emp-sub">IFSC: <span class="sv-emp-value">${esc(emp.ifscCode || '—')}</span></div>
+              ${emp.beneficiaryName?`<div class="sv-emp-sub">A/C Holder: <strong>${esc(emp.beneficiaryName)}</strong></div>`:''}
+              <div class="sv-emp-sub sv-emp-contact">Mobile 1: <span class="sv-emp-value">${esc(emp.mobileNo || '—')}</span></div>
+              <div class="sv-emp-sub sv-emp-contact">Mobile 2: <span class="sv-emp-value">${esc(emp.mobileNo2 || '—')}</span></div>
+              ${emp.emergencyMobile && ![emp.mobileNo,emp.mobileNo2].includes(emp.emergencyMobile)?`<div class="sv-emp-sub">Emergency: <span class="sv-emp-value">${esc(emp.emergencyMobile)}</span></div>`:''}
+            </td>
+            <td class="sv-emp-actions">
+              <div class="sv-emp-action-row">
+                <button type="button" onclick="viewEmployee(${esc(emp.originalIndex)})" aria-label="View employee profile" title="View profile" class="sv-emp-action sv-view"><i class="fa-solid fa-id-card" aria-hidden="true"></i></button>
+                <button type="button" onclick="editEmployee(${esc(emp.originalIndex)})" aria-label="Edit employee" title="Edit" class="sv-emp-action sv-edit"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+                <button type="button" onclick="deleteEmployee(${esc(emp.originalIndex)})" aria-label="Delete employee" title="Delete" class="sv-emp-action sv-delete"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 240;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          updatePhotoPreview(currentPhotoDataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePhotoPreview(dataUrl) {
+      const preview = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      if (dataUrl) {
+        preview.src = dataUrl;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    }
+
+    function clearPhoto() {
+      currentPhotoDataUrl = '';
+      document.getElementById('photoInput').value = '';
+      updatePhotoPreview('');
+    }
+
+    function openFormModal(isEdit = false) {
+      const modal = document.getElementById('formModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (!isEdit) {
+        document.getElementById('formModalTitle').textContent = 'Add New Employee';
+        document.getElementById('employeeForm').reset();
+        document.getElementById('editIndex').value = '-1';
+        clearPhoto();
+      }
+      validateDuplicateFields();
+    }
+
+    function closeFormModal() {
+      const modal = document.getElementById('formModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEmployee(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('editIndex').value, 10);
+      const record = {
+        empId: document.getElementById('empId').value.trim(),
+        uanNo: document.getElementById('uanNo').value.trim(),
+        name: document.getElementById('empName').value.trim(),
+        fatherName: document.getElementById('fatherName').value.trim(),
+        dob: document.getElementById('dob').value,
+        mobileNo: document.getElementById('mobileNo').value.trim(),
+        mobileNo2: document.getElementById('mobileNo2').value.trim(),
+        category: normalizeSkillCategory(document.getElementById('category').value),
+        aadhaarNo: numericText(document.getElementById('aadhaarNo').value),
+        bankAcNo: document.getElementById('bankAcNo').value.trim(),
+        ifscCode: document.getElementById('ifscCode').value.trim().toUpperCase(),
+        bankName: document.getElementById('bankName').value.trim(),
+        designation: document.getElementById('designation').value.trim(),
+        emergencyMobile: document.getElementById('emergencyMobile').value.trim(),
+        beneficiaryName: document.getElementById('beneficiaryName').value.trim(),
+        comment: document.getElementById('comment').value.trim(),
+        sourceSheet: document.getElementById('sourceSheet').value.trim(),
+        photo: currentPhotoDataUrl,
+        idCardImage: idx>=0?employees[idx].idCardImage||'':'',
+        idCardPermit: idx>=0?employees[idx].idCardPermit||'':'',
+        idCardPrintedName: idx>=0?employees[idx].idCardPrintedName||'':''
+      };
+
+      if (!record.name || (!record.empId && !record.aadhaarNo)) return alert('Enter a name and at least one of Employee ID or Aadhaar.');
+      // Recheck on Save even if a duplicate was not entered through a keyboard.
+      if (!validateDuplicateFields()) {
+        document.getElementById('employeeForm').reportValidity();
+        return;
+      }
+      const next=[...employees];
+      record.employeeKey=idx>=0?employees[idx].employeeKey:newEmployeeKey();
+      if(idx>=0) next[idx]=record; else next.unshift(record);
+      try{persistState(next,attendance);}catch(err){alert('Employee was not saved: '+err.message);return;}
+      employees=next;
+      renderTable();
+      renderAttendance();
+      closeFormModal();
+    }
+
+    function editEmployee(index) {
+      const emp = employees[index];
+      document.getElementById('formModalTitle').textContent = 'Edit Employee Record';
+      document.getElementById('editIndex').value = index;
+      document.getElementById('empId').value = emp.empId;
+      document.getElementById('uanNo').value = emp.uanNo;
+      document.getElementById('empName').value = emp.name;
+      document.getElementById('fatherName').value = emp.fatherName;
+      document.getElementById('dob').value = emp.dob;
+      document.getElementById('mobileNo').value = emp.mobileNo;
+      document.getElementById('mobileNo2').value = emp.mobileNo2 || '';
+      document.getElementById('category').value = emp.category || '';
+      document.getElementById('aadhaarNo').value = emp.aadhaarNo;
+      document.getElementById('bankAcNo').value = emp.bankAcNo;
+      document.getElementById('ifscCode').value = emp.ifscCode;
+      document.getElementById('bankName').value = emp.bankName;
+      document.getElementById('designation').value = emp.designation || '';
+      document.getElementById('emergencyMobile').value = emp.emergencyMobile || '';
+      document.getElementById('beneficiaryName').value = emp.beneficiaryName || '';
+      document.getElementById('comment').value = emp.comment || '';
+      document.getElementById('sourceSheet').value = emp.sourceSheet || '';
+      currentPhotoDataUrl = emp.photo || '';
+      updatePhotoPreview(currentPhotoDataUrl);
+      openFormModal(true);
+    }
+
+    function deleteEmployee(index) {
+      if (confirm(`Delete ${employees[index].name} (${employees[index].empId}) from the employee database? Past attendance will remain available.`)) {
+        const next=employees.filter((_,i)=>i!==index);
+        try{persistState(next,attendance);}catch(err){alert('Employee was not deleted: '+err.message);return;}
+        employees=next;
+        renderTable();renderAttendance();
+      }
+    }
+
+    // Bank mark assets from the documented Indian Banks logo catalogue
+    // (github.com/praveenpuglia/indian-banks) and NSDL's Finmarks entry.
+    // Fixed, public asset URLs only: no employee names, account numbers, IFSC
+    // or other employee data are sent by the logo requests. Old/unknown bank
+    // labels are not relabelled as a different bank.
+    const BANK_LOGO_GROUPS = [
+      ['sbin','state bank of india','sbi','state bank india'],
+      ['punb','punjab national bank','pnb'],
+      ['ipos','india post payments bank','india post payment bank','indian post payments bank','indian post payment bank','ippb'],
+      ['fino','fino payments bank','fino payment bank','fino'],
+      ['barb','bank of baroda','bob','barb'],
+      ['ubin','union bank of india','union bank','ubi'],
+      ['nsdl','nsdl payments bank','nsdl payment bank','nsdl bank','nsdl'],
+      ['cbin','central bank of india','central bank','cbin'],
+      ['cnrb','canara bank','canara','cnrb'],
+      ['utib','axis bank','axis','utib'],
+      ['indb','indusind bank','induslnd bank','indus ind bank','indusland bank','indusind','indb'],
+      ['ucba','uco bank','uco'],
+      ['kkbk','kotak mahindra bank','kotak bank','kotak mahindra','kotak'],
+      ['airp','airtel payments bank','airtel payment bank','airtel bank'],
+      ['ioba','indian overseas bank','indian overseas','iob'],
+      ['bkid','bank of india','boi'],
+      ['idib','indian bank','idib'],
+      ['ibkl','idbi bank','idbi'],
+      ['hdfc','hdfc bank','hdfc'],
+      ['icic','icici bank','icici'],
+      ['yesb','yes bank','yesb'],
+      ['idfb','idfc first bank','idfc bank','idfc first'],
+      ['mahb','bank of maharashtra','bom'],
+      ['psib','punjab and sind bank','punjab sind bank'],
+      ['bdbl','bandhan bank','bandhan'],
+      ['fdrl','federal bank','federal'],
+      ['ratn','rbl bank','rbl'],
+      ['sibl','south indian bank'],
+      ['jaka','jammu and kashmir bank','jammu kashmir bank','j&k bank'],
+      ['kvbl','karur vysya bank','kvb'],
+      ['karb','karnataka bank'],
+      ['jiop','jio payments bank','jio payment bank'],
+      ['pytm','paytm payments bank','paytm payment bank'],
+      ['aubl','au small finance bank','au bank'],
+      ['ujvn','ujjivan small finance bank','ujjivan'],
+      ['esfb','equitas small finance bank','equitas']
+    ];
+    function normalizedBankLogoName(value){
+      return String(value??'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(?:limited|ltd)$/,'').replace(/banks$/,'bank');
+    }
+    const BANK_LOGO_MAP=new Map(BANK_LOGO_GROUPS.flatMap(([code,...aliases])=>aliases.map(name=>[normalizedBankLogoName(name),code])));
+    const BANK_LOGO_CODES=new Set(BANK_LOGO_GROUPS.map(x=>x[0]));
+    const unavailableBankLogoUrls=new Set();
+    function bankLogoCode(name){return BANK_LOGO_MAP.get(normalizedBankLogoName(name))||'';}
+    function bankLogoUrls(code,full){
+      if(!BANK_LOGO_CODES.has(code))return [];
+      if(code==='nsdl'){
+        const base='https://cdn.jsdelivr.net/gh/Finmarks/Finmarks@main/entities/nsdl-payments-bank/';
+        return full?[base+'full.svg',base+'icon.svg']:[base+'icon.svg',base+'full.svg'];
+      }
+      const base='https://cdn.jsdelivr.net/gh/praveenpuglia/indian-banks/assets/logos/'+code+'/';
+      return (full?['logo.svg','logo.png','symbol.svg','symbol.png']:['symbol.svg','symbol.png','logo.svg','logo.png']).map(f=>base+f);
+    }
+    function bankIdentityHtml(name,full=false){
+      const bank=clean(name);
+      if(!bank||emptyProfileDetail(bank))return '<span class="sv-bank-name">—</span>';
+      const code=bankLogoCode(bank);
+      const urls=bankLogoUrls(code,full).filter(url=>!unavailableBankLogoUrls.has(url));
+      const img=urls.length?`<img class="sv-bank-logo-image" src="${esc(urls[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-bank-code="${esc(code)}" data-bank-full="${full?'1':'0'}" onload="this.classList.add('sv-bank-logo-loaded')" onerror="retryBankLogo(this)" />`:'';
+      return `<span class="sv-bank-ident"><span class="sv-bank-logo" aria-hidden="true"><span class="sv-bank-logo-fallback">🏦</span>${img}</span><span class="sv-bank-name">${esc(bank)}</span></span>`;
+    }
+    function retryBankLogo(img){
+      unavailableBankLogoUrls.add(img.getAttribute('src'));
+      img.classList.remove('sv-bank-logo-loaded');
+      const next=bankLogoUrls(img.dataset.bankCode,img.dataset.bankFull==='1').find(url=>!unavailableBankLogoUrls.has(url));
+      if(next){img.setAttribute('src',next);}
+      else{img.remove();}
+    }
+
+    function viewEmployee(index) {
+      const emp = employees[index];
+      if(!emp)return;
+      const hasCard=validIdCardImage(emp.idCardImage);
+      const photoHtml=hasCard
+        ? `<button type="button" class="sv-id-card-thumb" onclick="openIdCardViewer(${index})" aria-label="View uploaded employee ID card"><img src="${esc(emp.idCardImage)}" alt="Employee ID Card" /><span class="no-print">View ID Card</span></button>`
+        :emp.photo
+        ? `<img src="${esc(emp.photo)}" class="sv-profile-avatar" alt="Employee photo" />`
+        : `<div class="sv-profile-avatar" aria-hidden="true">${esc(emp.name.charAt(0).toUpperCase())}</div>`;
+      const formattedAadhaar=clean(emp.aadhaarNo).replace(/(\d{4})(?=\d)/g,'$1 ');
+      const value=v=>esc(emptyProfileDetail(v)?'—':v);
+      const field=(label,v,mono=false,extra='')=>`<div class="sv-profile-field ${extra}"><span class="sv-profile-label">${label}</span><div class="sv-profile-value${mono?' sv-profile-mono':''}">${value(v)}</div></div>`;
+      const bankField=(label,v,mono=false,wide=false)=>`<div class="${wide?'sv-profile-wide':''}"><span class="sv-profile-label">${label}</span><div class="sv-profile-value${mono?' sv-profile-mono':''}">${value(v)}</div></div>`;
+      document.getElementById('dossierContent').innerHTML=`
+        <div class="sv-profile-person${hasCard?' sv-has-id-card':''}">
+          ${photoHtml}
+          <div>
+            <span class="sv-profile-id">ID: ${value(emp.empId)}</span>
+            <h2>${value(emp.name)}</h2>
+            <p>S/o / D/o: <strong>${value(emp.fatherName)}</strong></p>
+            <p>DOB: ${value(emp.dob)}</p>
+            <div class="sv-id-card-actions no-print">
+              <label class="sv-id-card-file-label">${hasCard?'Replace ID Card':'Upload ID Card'}<input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadEmployeeCard(event,${index})" /></label>
+              ${hasCard?`<button type="button" class="sv-remove-card" onclick="removeEmployeeCard(${index})">Remove Card</button>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="sv-profile-grid">
+          ${field('UAN NUMBER',emp.uanNo,true)}
+          ${field('AADHAAR CARD NUMBER',formattedAadhaar,true)}
+          <div class="sv-profile-bank">
+            <h4 class="sv-profile-bank-title">Bank &amp; Salary Account Details</h4>
+            <div class="sv-profile-bank-grid">
+              <div><span class="sv-profile-label">Bank Name</span><div class="sv-profile-value">${bankIdentityHtml(emp.bankName,true)}</div></div>
+              ${bankField('IFSC Code',emp.ifscCode,true)}
+              ${bankField('Bank Account No.',emp.bankAcNo,true)}
+              ${bankField('Beneficiary / Account Holder Name',emp.beneficiaryName)}
+            </div>
+          </div>
+          ${field('Skill Category',emp.category)}
+          ${field('Mobile 1',emp.mobileNo,true)}
+          ${field('Designation',emp.designation)}
+          ${field('Emergency Mobile (Mobile 2)',emp.mobileNo2||emp.emergencyMobile,true)}
+          ${emp.mobileNo2&&emp.emergencyMobile&&![emp.mobileNo,emp.mobileNo2].includes(emp.emergencyMobile)?field('Additional Emergency Contact',emp.emergencyMobile,true):''}
+          ${field('Source Sheet / Division',emp.sourceSheet,false,'sv-profile-source')}
+        </div>`;
+      const modal=document.getElementById('viewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.scrollTop=0;
+    }
+
+    function closeViewModal() {
+      const modal = document.getElementById('viewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportCSV() {
+      if (employees.length === 0) return alert('No records to export.');
+      const headers = ['Employee ID','Name','Father Name','DOB','Mobile Number','Mobile Number 2','Category','UAN No','Aadhaar Card No','Bank Name','Bank Account No','IFSC Code','Designation','Emergency Mobile','Beneficiary Name','Comment','Source Sheet'];
+      const keys = ['empId','name','fatherName','dob','mobileNo','mobileNo2','category','uanNo','aadhaarNo','bankName','bankAcNo','ifscCode','designation','emergencyMobile','beneficiaryName','comment','sourceSheet'];
+      const quote = value => { let v=String(value??''); if (/^[=+@\-\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+      const rows = employees.map(e=>keys.map(k=>quote(e[k])).join(','));
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent.split(',').slice(1).join(',')));
+      link.setAttribute('download', `Dharam_Engineering_Employees_Database_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportBackup() {
+      const dataStr=URL.createObjectURL(new Blob([JSON.stringify({version:3,exportedAt:new Date().toISOString(),cardCount:employees.filter(e=>validIdCardImage(e.idCardImage)).length,employees,attendance})],{type:'application/json'}));
+      const link = document.createElement('a');
+      link.setAttribute('href', dataStr);
+      link.setAttribute('download', `Dharam_Engineering_Full_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(()=>URL.revokeObjectURL(dataStr),1000);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const imported=JSON.parse(e.target.result);
+          const legacy=Array.isArray(imported);
+          const incoming=legacy?imported:imported?.employees;
+          if(!Array.isArray(incoming)||!incoming.every(r=>r&&typeof r==='object'&&!Array.isArray(r)))throw Error('Invalid employee records.');
+          const next=keyedEmployees(incoming,legacy?employees:[]);
+          // An older employee-only backup has no card images: keep the card
+          // already linked to the same employee instead of dropping it.
+          if(legacy){const prev=new Map(employees.map(x=>[x.employeeKey,x]));
+            for(const r of next){const p=prev.get(r.employeeKey);
+              if(p&&!validIdCardImage(r.idCardImage)&&validIdCardImage(p.idCardImage)){r.idCardImage=p.idCardImage;r.idCardPermit=p.idCardPermit||'';r.idCardPrintedName=p.idCardPrintedName||'';}}}
+          const checked=[];
+          for(const [index,record] of next.entries()){
+            const conflict=duplicateReason(record,checked);
+            if(conflict){alert('Backup not restored. Record '+(index+1)+': '+conflict+'. Existing records were not changed.');return;}
+            checked.push(record);
+          }
+          const nextAttendance=legacy?attendance:validateAttendanceRecords(imported.attendance);
+          if(!confirm(legacy?'Restore this older employee-only backup? Employee records will be replaced. Existing attendance will stay.':'Restore this full backup? Employee, attendance and ID-card records will be replaced. Save a current backup first.'))return;
+          // Cards go to IndexedDB, employee/attendance to localStorage.
+          // If either write fails, put the previous cards back.
+          await cardSyncQueue.catch(()=>{});
+          const previousCards=cardDbAvailable?await cardDbGetAll().catch(()=>new Map()):new Map();
+          try{
+            if(cardDbAvailable)await cardDbReplaceAll(cardRecordsFromEmployees(next));
+            localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,cardStorage:cardDbAvailable?'indexeddb':'local',employees:cardDbAvailable?stripCardImages(next):next,attendance:nextAttendance}));
+          }catch(writeErr){
+            if(cardDbAvailable){try{await cardDbReplaceAll([...previousCards.values()]);}catch(_){/* best effort rollback */}}
+            throw writeErr;
+          }
+          employees=next;attendance=nextAttendance;appReady=true;
+          resetCardSignatures(next);
+          renderTable();renderAttendance();
+          alert('Backup restored successfully. Employees: '+employees.length+' | Attendance entries: '+attendance.length+' | ID cards: '+employees.filter(x=>validIdCardImage(x.idCardImage)).length);
+        }catch(err){alert('Backup was not restored: '+err.message);}
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Local Excel/CSV importer. No workbook data is sent to a server.
+    const importAliases = {
+      empId:['employeeid','employeeidno','employeeidnumber','empid','empidno','empidnumber','id','idno','idnumber','employeeno','employeenumber','employee code','workmanid','workmanidno','workmanidnumber','workmannumber','workmeid','workmeidno','workmeidnumber','workmenid','workmenidno','workmenidnumber','workerid','workeridno','workeridnumber','workmen no','workman code','workme code','staffid','staffidnumber'],
+      name:['name','fullname','employeename','workmanname'],
+      fatherName:['fathername','fathersname','father','sonof'], dob:['dob','dateofbirth','birthdate'],
+      mobileNo:['mobno','mobileno','mobile','mobilenumber','phone','phoneno','contactno','mobilenumber1','mobileno1','mobile1','primarymobile','primarymobilenumber','primarymobileno'],
+      mobileNo2:['mobileno2','mobilenumber2','mobile2','mobno2','alternatemobile','alternatemobileno','alternatemobilenumber','alternatemobile2','alternatecontactnumber','secondarymobile','secondarymobileno','secondarymobilenumber','secondmobile','secondmobilenumber','secondmobileno','additionalmobile','phone2','contactno2'],
+      category:['category','categoryaddress','Category Address (HS/S/SS/US)','Category (HS/S/SS/US)','skillcategory','skilllevel','skillclassification','employeecategory','workmancategory','workercategory','categoryhsus'],
+      uanNo:['uan','uanno','uannumber','uanid','universalaccountnumber'], aadhaarNo:['aadhaar','aadhar','aadhaarno','aadharno','aadhaarcard','aadharcard','aadhaarcardno','aadharcardno','aadhaarnumber','aadharnumber'],
+      bankAcNo:['bankacno','bankacnumber','bankac','bankaccno','bankaccnumber','bankacc','bankaccount','bankaccountno','bankaccountnumber','accountno','accountnumber','acno','acnumber','accno','accnumber','salaryaccountno','salaryaccountnumber','salarybankaccountno','salarybankaccountnumber','bankacnoofworkman','workmanbankaccountno','beneficiaryaccountno','beneficiaryaccountnumber','beneficiaryacno','beneficiaryacnumber','bankaccountnoofemployee','bankaccountnoofworkman','bankaccountnumberofemployee','bankaccountnumberofworkman','savingaccountnumber','savingsaccountnumber','savingaccountno','savingsaccountno'],
+      ifscCode:['ifsc','ifsccode'], bankName:['bankname','bank','Bnaak Name'], designation:['designation','trade','role'],
+      emergencyMobile:['emergencymob','emergencymobno','emergencymobile','emergencymobileno','emergencycontact'],
+      beneficiaryName:['Acc. Holder Name','Acc. Holder','Acc. Holders Name','Acc. Hoder Name','Acc. Hoder','Acc. Holdr Name','account holder name','account hoder name','account holder','account hoder','account holders name','account hoders name','account holdr name','account holdername','ac hoder name','bank account hoder name','bank account holder name','name of account hoder','account hoder name as per bank','beneficiaryname','beneficiary','accountname','ac holder name','acname','bankaccountholdername','bankaccountname','bankaccount holder','bankaccount holder name','bankacholdername','bankacname','banknameasperaccount','nameasperbank','nameasperbankaccount','nameasperbankac','nameasperpassbook','nameaspertobank','nameinbankaccount','nameofaccountholder','nameoftheaccountholder','nameofbankaccountholder','beneficiary accountholdername','beneficiaryaccountname','beneficiarybankaccountname','account holder name as per bank','bankaccount holder name as per bank','payee name'], comment:['comment','comments','remark','remarks'], sourceSheet:['sourcesheet','division']
+    };
+    const normHeader = v => String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const clean = v => String(v??'').trim();
+    function esc(v) { return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function numericText(v) { let s=clean(v); const formula=s.match(/^="(\d+)"$/); if(formula) s=formula[1]; return /^\d+(?:[\s-]+\d+)*$/.test(s)?s.replace(/[\s-]/g,''):s; }
+    function idKey(v) { return cleanEmployeeId(v).replace(/\s+/g,'').toUpperCase(); }
+    function aadKey(v) { return numericText(v).toUpperCase(); }
+    function duplicateConflicts(rec, list) {
+      const id=idKey(rec.empId), ad=aadKey(rec.aadhaarNo);
+      return {
+        empId: Boolean(id && list.some(x=>idKey(x.empId)===id)),
+        aadhaarNo: Boolean(ad && list.some(x=>aadKey(x.aadhaarNo)===ad))
+      };
+    }
+    function duplicateReason(rec, list) {
+      const conflicts=duplicateConflicts(rec,list);
+      return [conflicts.empId?'Duplicate Employee ID: already exists':'', conflicts.aadhaarNo?'Duplicate Aadhaar Number: already exists':''].filter(Boolean).join(' | ');
+    }
+    function normalizeAadhaarInput(value) {
+      return String(value??'').replace(/[\s-]/g,'');
+    }
+    function validateDuplicateFields() {
+      const editingIndex=Number(document.getElementById('editIndex').value);
+      const id=document.getElementById('empId'), aadhaar=document.getElementById('aadhaarNo');
+      const otherEmployees=employees.filter((_,i)=>i!==editingIndex);
+      const conflicts=duplicateConflicts({empId:id.value,aadhaarNo:aadhaar.value},otherEmployees);
+      const fields=[
+        [id, 'empIdError', conflicts.empId, 'Error: Employee ID already exists. Enter a unique Employee ID.'],
+        [aadhaar, 'aadhaarNoError', conflicts.aadhaarNo, 'Error: Aadhaar number already exists. Enter a unique Aadhaar number.']
+      ];
+      for(const [input, errorId, duplicate, message] of fields) {
+        const error=document.getElementById(errorId);
+        input.setCustomValidity(duplicate?message:'');
+        input.classList.toggle('duplicate-invalid',duplicate);
+        input.setAttribute('aria-invalid',String(duplicate));
+        error.textContent=duplicate?message:'';
+        error.hidden=!duplicate;
+      }
+      return !conflicts.empId&&!conflicts.aadhaarNo;
+    }
+    function normalizeRecord(rec) {
+      const out={}; for(const k of Object.keys(importAliases)) out[k]=clean(rec[k]);
+      for(const k of ['uanNo','aadhaarNo','bankAcNo','mobileNo','mobileNo2','emergencyMobile']) out[k]=numericText(out[k]);
+      out.empId=cleanEmployeeId(out.empId);
+      out.category=normalizeSkillCategory(out.category);
+      out.ifscCode=out.ifscCode.toUpperCase();
+      out.photo=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(rec.photo||'')?rec.photo:'';
+      out.idCardImage=validIdCardImage(rec.idCardImage)?rec.idCardImage:'';
+      out.idCardPermit=out.idCardImage?clean(rec.idCardPermit).slice(0,80):'';
+      out.idCardPrintedName=out.idCardImage?clean(rec.idCardPrintedName).slice(0,160):'';
+      return out;
+    }
+    function parseCSV(text) {
+      text=text.replace(/^\uFEFF/,''); const rows=[]; let row=[], cell='', quoted=false;
+      for(let i=0;i<text.length;i++) { const c=text[i];
+        if(quoted) { if(c==='"' && text[i+1]==='"'){cell+='"';i++;} else if(c==='"') quoted=false; else cell+=c; }
+        else if(c==='"' && cell==='') quoted=true;
+        else if(c===','){row.push(cell);cell='';}
+        else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}
+        else cell+=c;
+      }
+      if(quoted) throw Error('CSV has an unclosed quoted value.');
+      if(cell||row.length){row.push(cell);rows.push(row);} return rows.map((cells,i)=>({cells,row:i+1}));
+    }
+    async function readXlsx(buffer) {
+      const bytes=new Uint8Array(buffer), dv=new DataView(buffer), decoder=new TextDecoder();
+      let end=-1; for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65557);p--) if(dv.getUint32(p,true)===0x06054b50){end=p;break;}
+      if(end<0) throw Error('Invalid or encrypted XLSX. Save as a standard .xlsx file in Excel.');
+      const count=dv.getUint16(end+10,true), entries=new Map(); let p=dv.getUint32(end+16,true);
+      for(let i=0;i<count;i++) {
+        if(dv.getUint32(p,true)!==0x02014b50)throw Error('Unsupported ZIP format.');
+        const method=dv.getUint16(p+10,true), size=dv.getUint32(p+20,true), full=dv.getUint32(p+24,true), nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), local=dv.getUint32(p+42,true);
+        const name=decoder.decode(bytes.slice(p+46,p+46+nl)); entries.set(name,{method,size,full,local});p+=46+nl+el+cl;
+      }
+      async function xml(path,optional=false){
+        const e=entries.get(path);if(!e){if(optional)return null;throw Error('Missing workbook part: '+path);}
+        if(e.full>50*1024*1024)throw Error('Workbook part is too large.');
+        const start=e.local+30+dv.getUint16(e.local+26,true)+dv.getUint16(e.local+28,true);
+        let data=bytes.slice(start,start+e.size);
+        if(e.method===8) data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+        else if(e.method!==0)throw Error('Unsupported Excel compression.');
+        const doc=new DOMParser().parseFromString(decoder.decode(data),'application/xml');
+        if(doc.getElementsByTagName('parsererror').length)throw Error('Invalid Excel XML.');return doc;
+      }
+      const els=(el,tag)=>Array.from(el?.getElementsByTagNameNS('*',tag)||[]);
+      const txt=(el,tag)=>els(el,tag).map(x=>x.textContent).join('');
+      const book=await xml('xl/workbook.xml'), rels=await xml('xl/_rels/workbook.xml.rels'), ss=await xml('xl/sharedStrings.xml',true), styles=await xml('xl/styles.xml',true);
+      const shared=els(ss,'si').map(x=>txt(x,'t'));
+      const custom=new Map(els(styles,'numFmt').map(x=>[x.getAttribute('numFmtId'),x.getAttribute('formatCode')]));
+      const xfs=els(els(styles,'cellXfs')[0],'xf');
+      const date1904=['1','true'].includes(els(book,'workbookPr')[0]?.getAttribute('date1904'));
+      const links=new Map(els(rels,'Relationship').map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));
+      const out=[];
+      for(const sh of els(book,'sheet')){
+        const rid=sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh.getAttribute('r:id');
+        const target=links.get(rid); if(!target)continue;
+        const path=target.startsWith('/')?target.slice(1):new URL(target,'https://local.invalid/xl/workbook.xml').pathname.slice(1);
+        if(!path.startsWith('xl/worksheets/'))continue;
+        const doc=await xml(path), rows=[];
+        for(const r of els(doc,'row')){
+          const cells=[]; for(const c of els(r,'c')){
+            const ref=c.getAttribute('r')||'', letters=ref.match(/^[A-Z]+/i)?.[0]||'';let col=0;for(const ch of letters.toUpperCase())col=col*26+ch.charCodeAt(0)-64; if(!col)col=cells.length+1;
+            const type=c.getAttribute('t'), raw=txt(c,'v');let v=raw;
+            if(type==='s')v=shared[Number(raw)]??'';else if(type==='inlineStr')v=txt(c,'t');else if(type==='e')v='';
+            else if(raw && (!type||type==='n')){
+              const fmt=xfs[Number(c.getAttribute('s')||0)]?.getAttribute('numFmtId'), f=custom.get(fmt)||'';
+              if(/^[0]+$/.test(f)&&/^\d+$/.test(raw))v=raw.padStart(f.length,'0');
+              else if(/[eE]/.test(raw)&&Number.isFinite(Number(raw)))v=String(Number(raw));
+            }
+            cells[col-1]=v;
+          } rows.push({row:Number(r.getAttribute('r'))||rows.length+1,cells});
+        } out.push({name:sh.getAttribute('name'),rows,date1904});
+      } return out;
+    }
+    function importDate(value,date1904=false){
+      const s=clean(value);if(!s)return '';
+      if(/^\d{1,6}(\.\d+)?$/.test(s)) {const n=Number(s);if(n>0&&n<100000){const base=date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,30);return new Date(base+Math.floor(n)*86400000).toISOString().slice(0,10);}}
+      const iso=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T].*)?$/);const dmy=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+      const parts=iso?[iso[1],iso[2],iso[3]]:dmy?[dmy[3],dmy[2],dmy[1]]:null;
+      if(parts){const result=parts.map((x,i)=>x.padStart(i?2:4,'0')).join('-');const d=new Date(result+'T00:00:00Z');if(!isNaN(d)&&d.toISOString().slice(0,10)===result)return result;}
+      return s;
+    }
+    function accountHolderHeaderPriority(header) {
+      const key=normHeader(header);
+      if(['accholdername','accholder','accholdersname','acchodername','acchoder','accholdrname','accountholdername','accounthodername','accountholdersname','accounthodersname','accountholdrname','accountholder','accounthoder'].includes(key))return 3;
+      if(/(?:accounthold(?:er|r)|accounthoder|acholder|achoder|accholder|acchoder)/.test(key))return 2;
+      return 1;
+    }
+    function mapSheet(sheet,bankOverrides={}) {
+      let header=-1, mapping={};
+      for(let i=0;i<Math.min(sheet.rows.length,40);i++){
+        const m={}, repeatedMobile=[];sheet.rows[i].cells.forEach((v,j)=>{
+          const h=normHeader(v);
+          for(const [k,aliases] of Object.entries(importAliases)){
+            if(!aliases.some(a=>normHeader(a)===h))continue;
+            if(m[k]===undefined)m[k]=j;
+            else if(k==='beneficiaryName'&&accountHolderHeaderPriority(v)>accountHolderHeaderPriority(sheet.rows[i].cells[m[k]]))m[k]=j;
+            else if(k==='mobileNo')repeatedMobile.push(j);
+          }
+        });
+        if(m.mobileNo2===undefined&&repeatedMobile.length)m.mobileNo2=repeatedMobile[0];
+        if(m.name!==undefined&&(m.empId!==undefined||m.aadhaarNo!==undefined)){header=i;mapping=m;break;}
+      }
+      if(header<0)return {error:'No recognized Name and ID/Aadhaar header.',records:[]};
+      // User may explicitly select the correct bank columns when headings differ.
+      const width=Math.max(sheet.rows[header].cells.length,...sheet.rows.slice(header+1,header+21).map(r=>r.cells.length));
+      const headerColumns=Array.from({length:Math.min(width,512)},(_,index)=>({index,label:clean(sheet.rows[header].cells[index])}));
+      for(const field of ['bankAcNo','beneficiaryName'])if(Object.prototype.hasOwnProperty.call(bankOverrides,field))delete mapping[field];
+      for(const field of ['bankAcNo','beneficiaryName']){
+        if(!Object.prototype.hasOwnProperty.call(bankOverrides,field))continue;
+        const j=bankOverrides[field];
+        if(j===null)continue;
+        if(!Number.isInteger(j)||j<0||j>=headerColumns.length||Object.entries(mapping).some(([key,v])=>key!==field&&v===j))return {error:'Choose different, available bank columns.',records:[]};
+        mapping[field]=j;
+      }
+      const records=[];for(const r of sheet.rows.slice(header+1)){
+        const rec={};for(const [k,j] of Object.entries(mapping))rec[k]=clean(r.cells[j]);
+        if(!Object.values(rec).some(Boolean))continue;
+        if(normHeader(rec.name)==='name'&&['idno','employeeid',''].includes(normHeader(rec.empId)))continue;
+        rec.sourceSheet=rec.sourceSheet||sheet.name;rec.dob=importDate(rec.dob,sheet.date1904);
+        records.push({row:r.row,sheet:sheet.name,rec:normalizeRecord(rec)});
+      }return {records,mapping,idHeader:mapping.empId===undefined?'':clean(sheet.rows[header].cells[mapping.empId]),headerColumns,categoryMapped:mapping.category!==undefined,mobileCount:Number(mapping.mobileNo!==undefined)+Number(mapping.mobileNo2!==undefined)};
+    }
+    let importSheets=[], importReady=[], importRepairs=[], importProfileRepairs=[];
+    const byId=id=>document.getElementById(id);
+    async function openExcelImport(event){
+      const file=event.target.files[0];event.target.value='';if(!file)return;
+      importSheets=[];importReady=[];importRepairs=[];importProfileRepairs=[];byId('importMode').value='new';byId('bankMappingPanel').open=false;byId('bankMappingControls').replaceChildren();byId('commitImport').textContent='Import selected records';byId('sheetChoices').replaceChildren();byId('importPreviewBody').replaceChildren();byId('importSummary').textContent='Reading file locally…';byId('commitImport').disabled=true;byId('excelModal').showModal();
+      try{
+        if(file.size>40*1024*1024)throw Error('Choose a file smaller than 40 MB.');
+        const sheets=/\.csv$/i.test(file.name)?[{name:'CSV',rows:parseCSV(await file.text())}]:await readXlsx(await file.arrayBuffer());
+        importSheets=sheets.map(s=>({...s,...mapSheet(s)}));
+        for(const [i,s] of importSheets.entries()){
+          const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.value=i;cb.disabled=!!s.error;cb.checked=!s.error&&((importSheets.filter(x=>!x.error).length===1)||/division\s*3/i.test(s.name));cb.onchange=refreshImport;
+          label.append(cb,document.createTextNode(' '+s.name+' ('+s.records.length+' rows)'+(s.error?' — '+s.error:(s.idHeader?' — ID column: '+s.idHeader:' — ID column not found')+' · Category: '+(s.categoryMapped?'found':'not found')+' · Mobile columns: '+s.mobileCount)));byId('sheetChoices').append(label);
+        }
+        refreshImport();
+      }catch(err){byId('importSummary').textContent='Unable to read file: '+err.message;}
+    }
+    function refreshImport(){
+      const selectedIndices=Array.from(byId('sheetChoices').querySelectorAll('input:checked')).map(x=>Number(x.value));
+      const selected=selectedIndices.map(i=>importSheets[i]);
+      renderBankMappingControls(selectedIndices);
+      const combined=selected.flatMap(s=>s.records);
+      importProfileRepairs=[];
+      if(byId('importMode').value==='bank'){refreshProfileRepair(combined,'bank');return;}
+      if(byId('importMode').value==='holder'){refreshProfileRepair(combined,'holder');return;}
+      if(byId('importMode').value==='profile'){refreshProfileRepair(combined);return;}
+      if(byId('importMode').value==='repair'){refreshIdRepair(combined);return;}
+      importRepairs=[];byId('commitImport').textContent='Import selected records';
+      const seen=[...employees];importReady=[];let dup=0,duplicateIds=0,duplicateAadhaar=0,invalid=0,review=0;const rows=[];
+      for(const item of combined){const r=item.rec;let reason='',status='Ready';
+        if(!r.name||(!r.empId&&!r.aadhaarNo)){reason='Missing name or both ID and Aadhaar';status='Skipped';invalid++;}
+        else if((reason=duplicateReason(r,seen))){status='Duplicate';const conflicts=duplicateConflicts(r,seen);duplicateIds+=Number(conflicts.empId);duplicateAadhaar+=Number(conflicts.aadhaarNo);reason='Error: '+reason;dup++;}
+        else{seen.push(r);importReady.push(r);const notes=[];if(!r.empId)notes.push('missing ID');if(!/^\d{12}$/.test(r.uanNo))notes.push('UAN missing/invalid');if(!/^\d{12}$/.test(r.aadhaarNo))notes.push('Aadhaar missing/invalid');if(!/^\d{10}$/.test(r.mobileNo))notes.push('mobile missing/invalid');if(!r.bankAcNo||!r.bankName||!r.ifscCode)notes.push('bank details incomplete');if(!r.dob||!/^\d{4}-\d{2}-\d{2}$/.test(r.dob))notes.push('DOB missing/invalid');if(notes.length){status='Review';reason=notes.join(', ');review++;}}
+        rows.push(`<tr class="${status==='Duplicate'?'import-duplicate-error':''}"><td>${esc(item.sheet)} / ${item.row}</td><td>${esc(r.name)}</td><td>${esc(r.empId||'—')}</td><td>${esc(status)}</td><td>${esc([reason,r.beneficiaryName?'Beneficiary: '+r.beneficiaryName:''].filter(Boolean).join(' · ')||'—')}</td></tr>`);
+      }
+      byId('importPreviewBody').innerHTML=rows.join('');byId('importSummary').textContent=`${combined.length} rows • ${importReady.length} to add (${review} need review) • ${dup} duplicates skipped (ID: ${duplicateIds}, Aadhaar: ${duplicateAadhaar}) • ${invalid} incomplete rows skipped. Existing records will not be replaced.`;byId('commitImport').disabled=!importReady.length;
+    }
+    function commitExcelImport(){
+      refreshImport();if(byId('importMode').value==='bank'){commitProfileRepair('bank');return;}
+      if(byId('importMode').value==='holder'){commitProfileRepair('holder');return;}
+      if(byId('importMode').value==='profile'){commitProfileRepair();return;}
+      if(byId('importMode').value==='repair'){commitIdRepair();return;}
+      if(!importReady.length)return;
+      const n=importReady.length;const next=[...employees,...keyedEmployees(importReady)];
+      try{persistState(next,attendance);}catch(e){alert('Could not save: browser storage is full or blocked. No records were changed.');return;}
+      employees=next;renderTable();renderAttendance();byId('excelModal').close();alert(n+' employee records added. Existing records retained.');
+    }
+
+    // Attendance records use an immutable, private employee key: an edited Employee ID
+    // never breaks historical attendance, and a deleted record's history is retained.
+    const ATT_STATUSES = Object.freeze({P:'Present',A:'Absent',H:'Half Day',L:'Leave',U:'Not marked'});
+    const ATT_SHIFTS = ['Day','Night'];
+    let attendance = [];
+    let attendanceVisibleRows = [];
+    let appReady = false;
+    function newEmployeeKey() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return 'e_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    function validEmployeeKey(key) { return typeof key==='string' && /^e_[0-9a-f]{32}$/.test(key); }
+    function keyedEmployees(records, previous=[]) {
+      const used=new Set();
+      return records.map(raw=>{
+        const row=normalizeRecord(raw);
+        let key=validEmployeeKey(raw.employeeKey)?raw.employeeKey:'';
+        if(!key) {
+          const matches=previous.filter(e=>
+            (idKey(row.empId)&&idKey(row.empId)===idKey(e.empId)) ||
+            (aadKey(row.aadhaarNo)&&aadKey(row.aadhaarNo)===aadKey(e.aadhaarNo)));
+          if(matches.length===1 && validEmployeeKey(matches[0].employeeKey))key=matches[0].employeeKey;
+        }
+        if(!key||used.has(key))key=newEmployeeKey();
+        used.add(key);row.employeeKey=key;return row;
+      });
+    }
+    function todayLocal() {
+      const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    }
+    function validAttendanceDate(value) {
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return false;
+      const date=new Date(value+'T00:00:00Z');
+      return !isNaN(date)&&date.toISOString().slice(0,10)===value;
+    }
+    function attKey(record) { return record.date+'|'+record.shift+'|'+record.employeeKey; }
+    function validateAttendanceRecords(rows) {
+      if(!Array.isArray(rows))throw Error('Invalid attendance records.');
+      const keys=new Set();
+      return rows.map(r=>{
+        if(!r||!validEmployeeKey(r.employeeKey)||!validAttendanceDate(r.date)||!ATT_SHIFTS.includes(r.shift)||!['P','A','H','L'].includes(r.status)) throw Error('Invalid attendance entry.');
+        const record={employeeKey:r.employeeKey,date:r.date,shift:r.shift,status:r.status,
+          empId:clean(r.empId),name:clean(r.name),designation:clean(r.designation),sourceSheet:clean(r.sourceSheet),updatedAt:clean(r.updatedAt)};
+        const k=attKey(record);if(keys.has(k))throw Error('Duplicate attendance for a date and shift.');keys.add(k);
+        return record;
+      });
+    }
+    function persistState(nextEmployees=employees,nextAttendance=attendance) {
+      if(!appReady)throw Error('Database is unavailable. Restore a valid backup.');
+      // Employee/attendance stay in localStorage; ID-card images are kept
+      // out of it (200-250 cards would overflow it) and synced to
+      // IndexedDB. Returns a promise for that sync: card operations await
+      // it, other saves continue without waiting.
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,cardStorage:cardDbAvailable?'indexeddb':'local',employees:cardDbAvailable?stripCardImages(nextEmployees):nextEmployees,attendance:nextAttendance}));
+      return queueCardSync(nextEmployees);
+    }
+    function attendanceMessage(message,kind='') {
+      const node=byId('attendanceMessage');node.textContent=message;node.dataset.kind=kind;
+    }
+    function showSection(section) {
+      const isAttendance=section==='attendance';
+      byId('employeeSection').hidden=isAttendance;byId('attendanceSection').hidden=!isAttendance;
+      byId('employeesTab').setAttribute('aria-selected',String(!isAttendance));byId('attendanceTab').setAttribute('aria-selected',String(isAttendance));
+      if(isAttendance)renderAttendance();
+    }
+    function attendanceRowsFor(date,chosenShift) {
+      const shifts=chosenShift==='Both'?ATT_SHIFTS:[chosenShift];
+      const stored=attendance.filter(r=>r.date===date&&shifts.includes(r.shift));
+      const map=new Map(stored.map(r=>[attKey(r),r]));
+      const rows=[], activeKeys=new Set(employees.map(e=>e.employeeKey));
+      for(const shift of shifts){
+        for(const e of employees){
+          const base={date,shift,employeeKey:e.employeeKey,empId:e.empId,name:e.name,designation:e.designation,sourceSheet:e.sourceSheet,status:'U',historical:false};
+          const old=map.get(attKey(base));
+          rows.push(old?{...base,...old,historical:false}:base);
+        }
+      }
+      for(const old of stored)if(!activeKeys.has(old.employeeKey))rows.push({...old,historical:true});
+      return rows.sort((a,b)=>a.name.localeCompare(b.name)||a.empId.localeCompare(b.empId)||a.shift.localeCompare(b.shift));
+    }
+    function renderAttendance() {
+      if(!byId('attendanceDate'))return;
+      const date=byId('attendanceDate').value,shift=byId('attendanceShift').value;
+      const division=byId('attendanceDivision'), remembered=division.value;
+      const all=validAttendanceDate(date)?attendanceRowsFor(date,shift):[];
+      updateDashboardAttendance(date,shift,all);
+      const divisions=[...new Set(all.map(r=>r.sourceSheet).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      division.replaceChildren(new Option('All divisions',''));
+      for(const d of divisions)division.add(new Option(d,d));
+      division.value=divisions.includes(remembered)?remembered:'';
+      const query=byId('attendanceSearch').value.trim().toLowerCase();
+      const status=byId('attendanceFilter').value;
+      const base=all.filter(r=>(!division.value||r.sourceSheet===division.value)&&(!query||[r.empId,r.name,r.designation,r.sourceSheet].some(v=>String(v||'').toLowerCase().includes(query))));
+      for(const [key,id] of Object.entries({P:'attPresent',A:'attAbsent',H:'attHalf',L:'attLeave',U:'attUnmarked'}))byId(id).textContent=base.filter(r=>r.status===key).length;
+      attendanceVisibleRows=base.filter(r=>!status||r.status===status);
+      const tbody=byId('attendanceRows');tbody.replaceChildren();
+      for(const r of attendanceVisibleRows){
+        const tr=document.createElement('tr');
+        for(const v of [r.empId||'—',r.name||'—',r.designation||'—',r.sourceSheet||'—',r.shift]){
+          const td=document.createElement('td');td.textContent=v;tr.append(td);
+        }
+        if(r.historical){const label=document.createElement('span');label.className='sv-history';label.textContent='Archived employee';tr.children[1].append(label);}
+        const td=document.createElement('td'),select=document.createElement('select');
+        select.setAttribute('aria-label','Attendance for '+r.name+' / '+r.shift);
+        select.dataset.status=r.status;
+        for(const k of ['U','P','A','H','L'])select.add(new Option(ATT_STATUSES[k],k));
+        select.value=r.status;select.disabled=!appReady||r.historical;
+        select.onchange=()=>setAttendance(r,select.value);
+        td.append(select);tr.append(td);tbody.append(tr);
+      }
+      byId('attendanceEmpty').hidden=attendanceVisibleRows.length>0;
+      byId('attendanceCount').textContent=attendanceVisibleRows.length+' visible '+(shift==='Both'?'shift entries':'employees')+' · '+base.filter(r=>r.status!=='U').length+' marked'+(shift==='Both'?' across both shifts':'');
+      byId('bulkPresent').disabled=!appReady||shift==='Both'||!attendanceVisibleRows.some(r=>r.status==='U'&&!r.historical);
+    }
+    function attendanceWithChanges(changes) {
+      const next=new Map(attendance.map(r=>[attKey(r),r]));
+      for(const [row,status] of changes){
+        if(!['U','P','A','H','L'].includes(status)||!validAttendanceDate(row.date)||!ATT_SHIFTS.includes(row.shift)||row.historical)throw Error('Invalid attendance change.');
+        const k=attKey(row);if(status==='U'){next.delete(k);continue;}
+        next.set(k,{employeeKey:row.employeeKey,date:row.date,shift:row.shift,status,empId:row.empId,name:row.name,designation:row.designation,sourceSheet:row.sourceSheet,updatedAt:new Date().toISOString()});
+      }
+      return Array.from(next.values());
+    }
+    function applyAttendance(changes,message) {
+      try{const next=attendanceWithChanges(changes);persistState(employees,next);attendance=next;renderAttendance();attendanceMessage(message,'saved');}
+      catch(err){renderAttendance();attendanceMessage('Could not save attendance. Your previous records are unchanged. '+err.message,'error');}
+    }
+    function setAttendance(row,status) {
+      if(status===row.status)return;
+      applyAttendance([[row,status]],'Saved: '+row.name+' · '+row.date+' · '+row.shift+' · '+ATT_STATUSES[status]);
+    }
+    function markVisiblePresent(){
+      const rows=attendanceVisibleRows.filter(r=>r.status==='U'&&!r.historical);
+      if(!rows.length||byId('attendanceShift').value==='Both')return;
+      if(!confirm('Mark '+rows.length+' visible unmarked employees Present for '+byId('attendanceDate').value+' ('+byId('attendanceShift').value+' Shift)? Existing marked attendance will not change.'))return;
+      applyAttendance(rows.map(r=>[r,'P']),rows.length+' employees marked Present and saved.');
+    }
+    function exportAttendance(){
+      if(!attendanceVisibleRows.length)return alert('No visible attendance records to export.');
+      const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+      const rows=[['Date','Shift','Employee ID','Name','Designation','Division','Attendance'],...attendanceVisibleRows.map(r=>[r.date,r.shift,r.empId,r.name,r.designation,r.sourceSheet,ATT_STATUSES[r.status]])];
+      const data='\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n');
+      const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='Dharam_Engineering_Attendance_'+byId('attendanceDate').value+'_'+byId('attendanceShift').value+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+
+    function syncDeleteAllConfirmation() {
+      const enabled=byId('deleteAllConfirmText').value.trim()==='DELETE ALL';
+      byId('confirmDeleteAllButton').disabled=!enabled;
+      byId('deleteAllError').hidden=true;
+      return enabled;
+    }
+    function openDeleteAllDialog() {
+      byId('deleteAllCounts').textContent=appReady?
+        employees.length+' employee record(s) · '+attendance.length+' attendance entry/entries · '+employees.filter(e=>validIdCardImage(e.idCardImage)).length+' ID card(s)':
+        'Saved record counts are unavailable. Deletion will reset the entire local CRM.';
+      byId('deleteAllBackup').disabled=!appReady;
+      byId('deleteAllConfirmText').value='';
+      byId('deleteAllError').textContent='';
+      syncDeleteAllConfirmation();
+      byId('deleteAllDialog').showModal();
+      byId('deleteAllConfirmText').focus();
+    }
+    async function confirmDeleteAllData() {
+      if(!byId('deleteAllDialog').open||!syncDeleteAllConfirmation())return false;
+      // Save an explicitly empty database first so a legacy database cannot
+      // resurrect employees on the next launch. Never clear unrelated browser data.
+      try {
+        localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,employees:[],attendance:[]}));
+      } catch(err) {
+        const error=byId('deleteAllError');
+        error.textContent='Deletion failed. Saved records were not changed. '+err.message;
+        error.hidden=false;
+        return false;
+      }
+      let legacyRemoved=true;
+      try { localStorage.removeItem(LEGACY_STORAGE_KEY); }
+      catch(err) { legacyRemoved=false; }
+
+      employees=[]; attendance=[]; appReady=true;
+      importSheets=[];importReady=[];importRepairs=[];importProfileRepairs=[];attendanceVisibleRows=[];
+      currentPhotoDataUrl='';
+      byId('searchInput').value='';byId('bankFilter').value='';byId('cardFilter').value='';
+      byId('attendanceSearch').value='';byId('attendanceDivision').value='';byId('attendanceFilter').value='';
+      byId('attendanceDate').value=todayLocal();byId('attendanceShift').value='Day';
+      byId('employeeForm').reset();byId('editIndex').value='-1';
+      clearPhoto();validateDuplicateFields();
+      closeFormModal();closeViewModal();byId('dossierContent').replaceChildren();
+      if(byId('idCardViewer').open)byId('idCardViewer').close();clearIdCardViewer();
+      if(byId('idCardPackDialog').open)byId('idCardPackDialog').close();clearIdCardPack();
+      byId('sheetChoices').replaceChildren();byId('importPreviewBody').replaceChildren();byId('importSummary').textContent='';byId('commitImport').disabled=true;
+      byId('excelInput').value='';byId('importJsonInput').value='';
+      if(byId('excelModal').open)byId('excelModal').close();
+      let cardsCleared=true;
+      if(cardDbAvailable){try{await cardSyncQueue.catch(()=>{});await cardDbClear();resetCardSignatures([]);}catch(err){cardsCleared=false;}}
+      byId('deleteAllConfirmText').value='';syncDeleteAllConfirmation();
+      byId('deleteAllDialog').close();
+      if(showUnmasked)toggleGlobalMask();
+      renderTable();renderAttendance();
+      attendanceMessage('All attendance records have been cleared.','saved');
+      showSection('employees');
+      alert(!cardsCleared?'Employee and attendance records have been deleted, but ID-card storage could not be cleared. Downloaded backups are unchanged.':legacyRemoved?'All employee, attendance and ID-card records have been deleted. Downloaded backups are unchanged.':'The current CRM database has been cleared, but the older browser storage copy could not be removed. Downloaded backups are unchanged. Do not open the old CRM.');
+      return true;
+    }
+
+    // Repair is deliberately separate from new-employee import. It never creates
+    // employees, overwrites an existing ID, or matches by name alone.
+    function cleanEmployeeId(value) {
+      let s=clean(value);
+      const formula=s.match(/^="([^"]+)"$/);if(formula)s=formula[1].trim();
+      return /^(?:[-—–]+|N\/?A|NOT AVAILABLE|NIL|NONE|NULL|0)$/i.test(s)?'':s;
+    }
+    function validIdentityNumber(value) {
+      const s=numericText(value);return /^\d{12}$/.test(s)&&!/^0{12}$/.test(s)?s:'';
+    }
+    function normalizedEmployeeName(value) {
+      return clean(value).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+    }
+    function planMissingIdRepairs(incoming, current) {
+      const preview=[], proposals=[];
+      const note=(item,status,reason)=>{const p={item,status,reason};preview.push(p);return p;};
+      for(const item of incoming){
+        const r=item.rec, id=cleanEmployeeId(r.empId), ad=validIdentityNumber(r.aadhaarNo), uan=validIdentityNumber(r.uanNo);
+        if(!id){note(item,'No ID in Excel','ID is blank in source; left unchanged.');continue;}
+        if(!normalizedEmployeeName(r.name)){note(item,'Skipped','Name missing in Excel.');continue;}
+        if(!ad&&!uan){note(item,'Skipped','A valid 12-digit Aadhaar or UAN is required.');continue;}
+        const aadMatches=ad?current.map((e,i)=>validIdentityNumber(e.aadhaarNo)===ad?i:-1).filter(i=>i>=0):[];
+        const uanMatches=uan?current.map((e,i)=>validIdentityNumber(e.uanNo)===uan?i:-1).filter(i=>i>=0):[];
+        const matches=[...new Set([...aadMatches,...uanMatches])];
+        if(aadMatches.length>1||uanMatches.length>1||matches.length>1){note(item,'Conflict','Aadhaar/UAN matches more than one employee. Check manually.');continue;}
+        if(!matches.length){note(item,'No match','No existing employee matches Aadhaar or UAN. No new record added.');continue;}
+        const index=matches[0], old=current[index];
+        if(normalizedEmployeeName(old.name)!==normalizedEmployeeName(r.name)){note(item,'Conflict','Name differs from matched employee. Check manually.');continue;}
+        const oldAd=validIdentityNumber(old.aadhaarNo),oldUan=validIdentityNumber(old.uanNo);
+        if((ad&&oldAd&&ad!==oldAd)||(uan&&oldUan&&uan!==oldUan)){note(item,'Conflict','Aadhaar or UAN differs from matched employee. Check manually.');continue;}
+        const previous=cleanEmployeeId(old.empId);
+        if(previous){
+          note(item,idKey(previous)===idKey(id)?'Already correct':'Conflict',idKey(previous)===idKey(id)?'Employee ID already matches.':'Existing ID differs. It will not be overwritten.');
+          continue;
+        }
+        if(current.some((e,i)=>i!==index&&idKey(e.empId)===idKey(id))){note(item,'Conflict','Duplicate Employee ID: already belongs to another employee.');continue;}
+        const p=note(item,'Fill missing ID',aadMatches.length&&uanMatches.length?'Aadhaar, UAN and name match.':aadMatches.length?'Aadhaar and name match.':'UAN and name match.');
+        proposals.push({index,id,key:idKey(id),preview:p,employeeKey:old.employeeKey});
+      }
+      // Evaluate all proposed assignments together; conflicting source rows must
+      // never win just because they appears earlier in the workbook.
+      const byEmployee=new Map(),byIdValue=new Map();
+      for(const p of proposals){
+        if(!byEmployee.has(p.index))byEmployee.set(p.index,new Set());
+        byEmployee.get(p.index).add(p.key);
+        if(!byIdValue.has(p.key))byIdValue.set(p.key,new Set());
+        byIdValue.get(p.key).add(p.index);
+      }
+      const repair=[],added=new Set();
+      for(const p of proposals){
+        if(byEmployee.get(p.index).size>1||byIdValue.get(p.key).size>1){
+          p.preview.status='Conflict';p.preview.reason='Conflicting ID assignments in selected Excel rows. Check manually.';continue;
+        }
+        if(added.has(p.index)){p.preview.status='Already selected';p.preview.reason='Same ID assignment appears more than once.';continue;}
+        added.add(p.index);repair.push(p);
+      }
+      return {preview,repair};
+    }
+    function refreshIdRepair(combined) {
+      const plan=planMissingIdRepairs(combined,employees);
+      importReady=[];importRepairs=plan.repair;
+      const conflicts=plan.preview.filter(p=>p.status==='Conflict').length;
+      const missing=plan.preview.filter(p=>p.status==='No ID in Excel').length;
+      const skipped=plan.preview.length-importRepairs.length-conflicts-missing;
+      byId('importPreviewBody').innerHTML=plan.preview.map(p=>`<tr class="${p.status==='Conflict'?'import-duplicate-error':''}"><td>${esc(p.item.sheet)} / ${p.item.row}</td><td>${esc(p.item.rec.name||'—')}</td><td>${esc(cleanEmployeeId(p.item.rec.empId)||'—')}</td><td style="${p.status==='Fill missing ID'?'color:#047857;font-weight:700':''}">${esc(p.status)}</td><td>${esc(p.reason)}</td></tr>`).join('');
+      byId('importSummary').textContent=combined.length+' rows • '+importRepairs.length+' missing IDs ready to fill • '+conflicts+' conflicts blocked • '+missing+' blank IDs in Excel • '+skipped+' already correct / skipped. No employees will be added or deleted.';
+      byId('commitImport').textContent='Fill '+importRepairs.length+' missing ID'+(importRepairs.length===1?'':'s');
+      byId('commitImport').disabled=!importRepairs.length;
+    }
+    function applyMissingIdRepairs(current,history,repairs) {
+      const byIndex=new Map(repairs.map(p=>[p.index,p]));
+      const byEmployeeKey=new Map(repairs.map(p=>[p.employeeKey,p.id]));
+      const next=current.map((e,i)=>byIndex.has(i)?{...e,empId:byIndex.get(i).id}:e);
+      // Fill also the previously empty IDs on matching attendance snapshots.
+      // Leave any historically non-blank ID and every status/date/shift unchanged.
+      const nextAttendance=history.map(r=>!cleanEmployeeId(r.empId)&&byEmployeeKey.has(r.employeeKey)?{...r,empId:byEmployeeKey.get(r.employeeKey)}:r);
+      return {next,nextAttendance};
+    }
+    function commitIdRepair(){
+      if(!importRepairs.length)return;
+      const count=importRepairs.length;
+      if(!confirm('Fill '+count+' missing Employee ID number(s)? Existing non-blank IDs, employee records and attendance statuses will not be changed.'))return;
+      const {next,nextAttendance}=applyMissingIdRepairs(employees,attendance,importRepairs);
+      try{persistState(next,nextAttendance);}catch(err){alert('IDs were not updated. Previous records are unchanged. '+err.message);return;}
+      employees=next;attendance=nextAttendance;importRepairs=[];
+      renderTable();renderAttendance();byId('excelModal').close();
+      alert(count+' missing Employee ID number(s) filled successfully. No duplicate employees were added.');
+    }
+
+    function dashboardAttendanceCounts(rows) {
+      const result={present:0,absent:0,halfDay:0,leave:0,unmarked:0};
+      for(const row of rows){
+        if(row.status==='P')result.present++;
+        else if(row.status==='A')result.absent++;
+        else if(row.status==='H')result.halfDay++;
+        else if(row.status==='L')result.leave++;
+        else if(row.status==='U')result.unmarked++;
+      }
+      return result;
+    }
+    function updateDashboardAttendance(date,shift,rows) {
+      if(!byId('dashboardDate'))return;
+      byId('dashboardDate').value=date;
+      byId('dashboardShift').value=shift;
+      const usable=appReady&&validAttendanceDate(date)&&['Day','Night','Both'].includes(shift);
+      byId('dashboardPresentButton').disabled=!usable;
+      byId('dashboardAbsentButton').disabled=!usable;
+      if(!usable) {
+        byId('dashboardPresent').textContent='—';
+        byId('dashboardAbsent').textContent='—';
+        byId('dashboardAttendanceNote').textContent=appReady?'Choose a valid date and shift.':'Attendance data unavailable. Check your backup.';
+        return;
+      }
+      const totals=dashboardAttendanceCounts(rows);
+      byId('dashboardPresent').textContent=totals.present;
+      byId('dashboardAbsent').textContent=totals.absent;
+      const marked=totals.present+totals.absent+totals.halfDay+totals.leave;
+      const prefix=shift==='Both'?'Shift entries (Day + Night) · ':'';
+      byId('dashboardAttendanceNote').textContent=prefix+marked+' marked · '+totals.unmarked+' not marked';
+    }
+    function changeDashboardAttendance() {
+      byId('attendanceDate').value=byId('dashboardDate').value;
+      byId('attendanceShift').value=byId('dashboardShift').value;
+      renderAttendance();
+    }
+    function openDashboardAttendance(status) {
+      if(!appReady||!validAttendanceDate(byId('dashboardDate').value)||!['P','A'].includes(status))return;
+      byId('attendanceDate').value=byId('dashboardDate').value;
+      byId('attendanceShift').value=byId('dashboardShift').value;
+      byId('attendanceDivision').value='';
+      byId('attendanceSearch').value='';
+      byId('attendanceFilter').value=status;
+      showSection('attendance');
+    }
+
+    function emptyProfileDetail(value) {
+      const s=clean(value);return !s||/^(?:[-—–]+|N\/?A|NOT AVAILABLE|NIL|NONE|NULL|0)$/i.test(s);
+    }
+    function normalizeSkillCategory(value) {
+      if(emptyProfileDetail(value))return '';
+      const s=clean(value),k=normHeader(s);
+      const meanings={hs:'Highly Skilled',highlyskilled:'Highly Skilled',s:'Skilled',skilled:'Skilled',ss:'Semi-Skilled',semiskilled:'Semi-Skilled',us:'Unskilled',unskilled:'Unskilled'};
+      return Object.prototype.hasOwnProperty.call(meanings,k)?meanings[k]:s;
+    }
+    function validProfileMobile(value) {
+      let s=numericText(value).replace(/^\+91(?=\d{10}$)/,'');
+      return /^\d{10}$/.test(s)&&!/^0{10}$/.test(s)?s:'';
+    }
+    function planMissingProfileDetails(incoming,current,kind='profile') {
+      const labels={category:'Category',mobileNo:'Mobile 1',mobileNo2:'Mobile 2',bankAcNo:'Bank account',beneficiaryName:'Account holder'},preview=[],groups=new Map(),holderClaims=new Map();
+      const note=(item,status,reason)=>{const p={item,status,reason,updates:[]};preview.push(p);return p;};
+      for(const item of incoming){
+        const r=item.rec, name=normalizedEmployeeName(r.name);
+        const values=kind==='holder'?{beneficiaryName:normalizedHolder(r.beneficiaryName)}:kind==='bank'?{bankAcNo:validImportedBankAccount(r.bankAcNo),beneficiaryName:normalizedHolder(r.beneficiaryName)}:{category:normalizeSkillCategory(r.category),mobileNo:validProfileMobile(r.mobileNo),mobileNo2:validProfileMobile(r.mobileNo2)};
+        if(!Object.values(values).some(Boolean)){note(item,'No details',kind==='holder'?'Account Holder Name is blank in Excel; existing details retained.':kind==='bank'?'No valid account number or account holder in mapped Excel columns.':'No category or valid mobile number in Excel.');continue;}
+        if(!name){note(item,'Skipped','Employee name is missing.');continue;}
+        const id=idKey(r.empId),ad=validIdentityNumber(r.aadhaarNo),uan=validIdentityNumber(r.uanNo);
+        if(!id&&!ad&&!uan){note(item,'Skipped','Valid ID, Aadhaar or UAN required.');continue;}
+        const identities=[['empId',id,idKey],['aadhaarNo',ad,validIdentityNumber],['uanNo',uan,validIdentityNumber]];
+        const matches=identities.filter(([,value])=>value).map(([key,value,normalize])=>current.map((e,i)=>normalize(e[key])===value?i:-1).filter(i=>i>=0));
+        const combined=[...new Set(matches.flat())];
+        if(matches.some(group=>group.length>1)||combined.length>1){note(item,'Conflict','ID/Aadhaar/UAN matches multiple employees.');continue;}
+        if(!combined.length){note(item,'No match','No existing employee matches. No new record added.');continue;}
+        const index=combined[0],old=current[index];
+        if(normalizedEmployeeName(old.name)!==name){note(item,'Conflict','Employee name differs. Check manually.');continue;}
+        if(identities.some(([k,v,n])=>v&&n(old[k])&&v!==n(old[k]))){note(item,'Conflict','ID, Aadhaar or UAN differs. Check manually.');continue;}
+        if(kind==='bank'||kind==='holder'){const conflict=bankDetailConflict(r,old,kind==='holder');if(conflict){note(item,'Conflict',conflict);continue;}}
+        if(kind==='holder'){
+          if(!holderClaims.has(index))holderClaims.set(index,new Set());
+          holderClaims.get(index).add(values.beneficiaryName);
+        }
+        if(kind==='holder'&&normalizedHolder(old.beneficiaryName)&&normalizedHolder(old.beneficiaryName)!==values.beneficiaryName){
+          const oldAccount=validImportedBankAccount(old.bankAcNo),newAccount=validImportedBankAccount(r.bankAcNo);
+          if(!oldAccount||!newAccount||oldAccount!==newAccount){note(item,'Conflict','Replacing an existing holder requires the same verified account number in both records.');continue;}
+        }
+        const fields=Object.entries(values).filter(([k,v])=>v&&(kind==='holder'?normalizedHolder(old[k])!==v:emptyProfileDetail(old[k])));
+        if(!fields.length){note(item,kind==='holder'?'Already correct':'Already filled',kind==='holder'?'Account Holder Name matches Excel.':'Existing non-blank details retained.');continue;}
+        const p=note(item,'Pending','');
+        for(const [field,value] of fields){
+          const k=index+'|'+field;
+          if(!groups.has(k))groups.set(k,[]);
+          groups.get(k).push({index,field,value,oldValue:old[field],preview:p});
+        }
+      }
+      const repairs=new Map(),blockedBankIndices=new Set();
+      if(kind==='holder')for(const [index,claims] of holderClaims)if(claims.size>1)blockedBankIndices.add(index);
+      if(kind==='bank'){
+        for(const group of groups.values()){
+          const values=new Set(group.map(x=>x.field==='beneficiaryName'?normalizedEmployeeName(x.value):x.value));
+          if(values.size>1)blockedBankIndices.add(group[0].index);
+        }
+      }
+      for(const group of groups.values()){
+        if(blockedBankIndices.has(group[0].index)){
+          for(const q of group){q.preview.status='Conflict';q.preview.updates.push('Conflicting bank details across selected rows. No bank fields will be changed.');}
+          continue;
+        }
+        const values=new Set(group.map(x=>kind==='holder'?x.value:x.field==='category'?normHeader(x.value):x.field==='beneficiaryName'?normalizedEmployeeName(x.value):x.value));
+        if(values.size>1){
+          for(const p of group){p.preview.updates.push('Conflict: '+labels[p.field]+' differs in selected Excel rows.');p.preview.status='Conflict';}
+          continue;
+        }
+        const first=group[0];
+        if(!repairs.has(first.index))repairs.set(first.index,{index:first.index,updates:{}});
+        repairs.get(first.index).updates[first.field]=first.value;
+        first.preview.updates.push(labels[first.field]+': '+(kind==='holder'?(normalizedHolder(first.oldValue)||'—')+' → ':'')+first.value);
+        if(first.preview.status!=='Conflict')first.preview.status=kind==='holder'?'Update beneficiary':'Fill missing details';
+        for(const repeat of group.slice(1)){repeat.preview.updates.push(labels[repeat.field]+': same assignment already selected');if(repeat.preview.status==='Pending')repeat.preview.status='Already selected';}
+      }
+      for(const p of preview)if(p.updates.length)p.reason=p.updates.join(' · ');
+      return {preview,repairs:[...repairs.values()]};
+    }
+    function refreshProfileRepair(combined,kind='profile') {
+      const plan=planMissingProfileDetails(combined,employees,kind);
+      importReady=[];importRepairs=[];importProfileRepairs=plan.repairs;
+      const fieldCount=plan.repairs.reduce((n,p)=>n+Object.keys(p.updates).length,0);
+      const conflicts=plan.preview.filter(p=>p.status==='Conflict').length;
+      byId('importPreviewBody').innerHTML=plan.preview.map(p=>`<tr class="${p.status==='Conflict'?'import-duplicate-error':''}"><td>${esc(p.item.sheet)} / ${p.item.row}</td><td>${esc(p.item.rec.name||'—')}</td><td>${esc(p.item.rec.empId||'—')}</td><td style="${['Fill missing details','Update beneficiary'].includes(p.status)?'color:#047857;font-weight:700':''}">${esc(p.status)}</td><td>${esc(p.reason)}</td></tr>`).join('');
+      byId('importSummary').textContent=combined.length+' rows • '+plan.repairs.length+' employee(s) to update • '+fieldCount+(kind==='holder'?' beneficiary names':' missing fields')+' • '+conflicts+' rows with conflicts. '+(kind==='holder'?'Only beneficiary names will change; other employee details and attendance stay unchanged.':'Existing values and attendance are retained; no new employees are added.');
+      byId('commitImport').textContent=kind==='holder'?'Update '+fieldCount+' beneficiary name'+(fieldCount===1?'':'s'):'Fill '+fieldCount+' missing field'+(fieldCount===1?'':'s');
+      byId('commitImport').disabled=!plan.repairs.length;
+    }
+    function applyProfileRepairs(current,repairs) {
+      const map=new Map(repairs.map(p=>[p.index,p.updates]));
+      return current.map((e,i)=>map.has(i)?{...e,...map.get(i)}:e);
+    }
+    function commitProfileRepair(kind='profile') {
+      if(!importProfileRepairs.length)return;
+      const count=importProfileRepairs.length;
+      if(!confirm(kind==='holder'?'Set the beneficiary name from the mapped Excel Account Holder Name for '+count+' matched employee(s)? Only these names will change. Bank numbers and attendance are retained.':'Fill missing '+(kind==='bank'?'bank account and account holder details':'category and mobile details')+' for '+count+' employee(s)? Existing values and attendance will not be changed.'))return;
+      const next=applyProfileRepairs(employees,importProfileRepairs);
+      try{persistState(next,attendance);}catch(err){alert('Details were not updated. Previous records are unchanged. '+err.message);return;}
+      employees=next;importProfileRepairs=[];
+      renderTable();renderAttendance();byId('excelModal').close();
+      alert(kind==='holder'?'Beneficiary names updated for '+count+' employee(s). No new employees were added.':'Missing '+(kind==='bank'?'bank details':'category and mobile details')+' updated for '+count+' employee(s). No duplicate employees were added.');
+    }
+
+    function excelColumnLabel(index) {
+      let n=index+1,text='';while(n>0){n--;text=String.fromCharCode(65+n%26)+text;n=Math.floor(n/26);}return text;
+    }
+    function setBankColumn(sheetIndex,field,value) {
+      if(!['bankAcNo','beneficiaryName'].includes(field))return;
+      const sheet=importSheets[sheetIndex];if(!sheet||sheet.error)return;
+      const overrides={...(sheet.bankOverrides||{}),[field]:value===''?null:Number(value)};
+      const result=mapSheet(sheet,overrides);
+      if(result.error){alert(result.error);return;}
+      importSheets[sheetIndex]={...sheet,...result,bankOverrides:overrides};
+      refreshImport();
+    }
+    function renderBankMappingControls(selectedIndices) {
+      const host=byId('bankMappingControls');if(!host)return;
+      host.replaceChildren();
+      const selected=selectedIndices.map(i=>({i,s:importSheets[i]})).filter(x=>x.s&&!x.s.error);
+      if(!selected.length){host.textContent='Select an Excel sheet first.';return;}
+      for(const {i,s} of selected){
+        const group=document.createElement('div');
+        group.style.cssText='padding:10px 0;border-bottom:1px solid #e2e8f0;display:grid;gap:8px;';
+        const title=document.createElement('strong');title.textContent=s.name;group.append(title);
+        for(const [field,label] of [['bankAcNo','Bank Account Number'],['beneficiaryName','Account Holder Name (Beneficiary)']]){
+          const line=document.createElement('label');line.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:600;';
+          line.append(document.createTextNode(label+': '));
+          const select=document.createElement('select');select.style.cssText='min-width:180px;max-width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:7px;background:white;';
+          select.add(new Option('Not mapped',''));
+          for(const col of s.headerColumns||[]){
+            const opt=new Option(excelColumnLabel(col.index)+' — '+(col.label||'(blank header)'),String(col.index));
+            opt.disabled=Object.entries(s.mapping||{}).some(([k,j])=>k!==field&&j===col.index);
+            select.add(opt);
+          }
+          select.value=s.mapping[field]===undefined?'':String(s.mapping[field]);
+          select.onchange=()=>setBankColumn(i,field,select.value);
+          line.append(select);group.append(line);
+        }
+        host.append(group);
+      }
+      if(byId('importMode').value==='holder'||(byId('importMode').value==='bank'&&selected.some(({s})=>s.mapping.bankAcNo===undefined||s.mapping.beneficiaryName===undefined)))byId('bankMappingPanel').open=true;
+    }
+    function validImportedBankAccount(value) {
+      const s=numericText(value);
+      return /^\d{6,35}$/.test(s)&&!/^0+$/.test(s)?s:'';
+    }
+    function normalizedHolder(value) {
+      return emptyProfileDetail(value)?'':clean(value);
+    }
+    // An account holder can be different from the employee. Only use the
+    // explicitly mapped source column, and block known mismatched accounts.
+    function bankDetailConflict(incoming,old,allowHolderChange=false) {
+      const oldNo=validImportedBankAccount(old.bankAcNo),newNo=validImportedBankAccount(incoming.bankAcNo);
+      const oldHolder=normalizedHolder(old.beneficiaryName),newHolder=normalizedHolder(incoming.beneficiaryName);
+      const oldIFSC=clean(old.ifscCode).toUpperCase(),newIFSC=clean(incoming.ifscCode).toUpperCase();
+      const oldBank=normHeader(old.bankName),newBank=normHeader(incoming.bankName);
+      if(oldNo&&newNo&&oldNo!==newNo)return 'Existing bank account number differs. Check manually.';
+      if(!allowHolderChange&&oldHolder&&newHolder&&normalizedEmployeeName(oldHolder)!==normalizedEmployeeName(newHolder))return 'Existing account holder differs. Check manually.';
+      if(oldIFSC&&newIFSC&&oldIFSC!==newIFSC)return 'Existing IFSC differs. Check manually.';
+      if(oldBank&&newBank&&oldBank!==newBank&&!(oldIFSC&&newIFSC&&oldIFSC===newIFSC))return 'Existing bank name differs. Check manually.';
+      return '';
+    }
+
+    const MAX_ID_CARD_DATA_LENGTH=2800000;
+    let currentCardPack=[], currentCardPlan=[];
+    function validIdCardImage(value){
+      return typeof value==='string'&&value.length<=MAX_ID_CARD_DATA_LENGTH&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+    }
+    function baseCardEmployeeName(value){
+      return normalizedEmployeeName(clean(value).split(/\s+(?:s\s*\/?\s*o|d\s*\/?\s*o|w\s*\/?\s*o)\s+/i)[0]);
+    }
+    function validateCardPack(parsed){
+      if(parsed?.format!=='dharam-id-card-pack-v1'||!Array.isArray(parsed.cards)||parsed.cards.length<1||parsed.cards.length>300)throw Error('Choose a valid Dharam Engineering ID card pack JSON.');
+      const seen=new Set();
+      return parsed.cards.map((raw,i)=>{
+        const p={empId:cleanEmployeeId(raw?.empId),employeeName:clean(raw?.employeeName),printedName:clean(raw?.printedName),permitId:clean(raw?.permitId),sourceFile:clean(raw?.sourceFile),image:raw?.image};
+        if(!p.empId||!p.employeeName||!p.printedName||!validIdCardImage(p.image)||p.employeeName.length>240||p.printedName.length>160||p.permitId.length>80)throw Error('Card '+(i+1)+': invalid name, ID or image.');
+        const key=idKey(p.empId);
+        if(seen.has(key))throw Error('Duplicate employee ID in card pack: '+p.empId);
+        seen.add(key);
+        // Card permits can use a prefix and a longer numeric ID; the match is
+        // limited to the explicit sheet ID or the complete permit ID (or its digits).
+        const digits=p.permitId.replace(/[^0-9]/g,'');
+        if(digits&&!digits.endsWith(p.empId))throw Error('Card '+(i+1)+': employee ID does not match permit suffix.');
+        return {...p,review:baseCardEmployeeName(p.employeeName)!==baseCardEmployeeName(p.printedName)};
+      });
+    }
+    function planCardPack(cards,current){
+      return cards.map((p,index)=>{
+        const ids=new Set([idKey(p.empId)]);
+        if(p.permitId){ids.add(idKey(p.permitId));const n=p.permitId.replace(/[^0-9]/g,'');if(n)ids.add(idKey(n));}
+        const matches=current.filter(e=>ids.has(idKey(e.empId)));
+        const base=baseCardEmployeeName(p.employeeName),printed=baseCardEmployeeName(p.printedName);
+        const review=p.review||base!==printed;
+        if(matches.length!==1)return {p,index,status:matches.length?'Conflicting IDs':'No matching employee',reason:matches.length?'Multiple saved employees match this ID.':'Import or restore the employee record first.',eligible:false,review:false};
+        const e=matches[0],savedName=baseCardEmployeeName(e.name);
+        if(savedName!==base&&savedName!==printed)return {p,index,e,status:'Name differs',reason:'ID matches but name does not match the verified employee. Not linked.',eligible:false,review:false};
+        if(validIdCardImage(e.idCardImage))return {p,index,e,status:e.idCardImage===p.image?'Already linked':'Existing card retained',reason:'No existing card will be overwritten by bulk import.',eligible:false,review:false};
+        return {p,index,e,status:review?'Check spelling':'Ready',reason:review?'Confirm that both spellings refer to the same employee.':'Employee ID and name matched.',eligible:true,review};
+      });
+    }
+    async function openIdCardPack(event){
+      const input=event.target,file=input.files?.[0];input.value='';if(!file)return;
+      if(file.size>140000000){alert('Card pack is too large. Import a smaller batch.');return;}
+      try{
+        currentCardPack=validateCardPack(JSON.parse(await file.text()));
+        renderIdCardPack();byId('idCardPackDialog').showModal();
+      }catch(err){clearIdCardPack();alert('ID cards not imported: '+err.message);}
+    }
+    function renderIdCardPack(){
+      currentCardPlan=planCardPack(currentCardPack,employees);
+      const body=byId('idCardPackBody');
+      body.innerHTML=currentCardPlan.map(x=>`<tr class="${x.review?'sv-pack-review':''}"><td><input type="checkbox" data-card-pack-index="${x.index}" ${x.eligible&&!x.review?'checked':''} ${!x.eligible?'disabled':''} onchange="syncCardPackSelection()" aria-label="Select card ${x.index+1}"></td><td><img class="sv-pack-photo" src="${esc(x.p.image)}" alt="ID Card preview"></td><td><strong>${esc(x.p.printedName)}</strong><div>${esc(x.p.permitId||x.p.empId)}</div></td><td><strong>${esc(x.e?.name||'—')}</strong><div>${esc(x.e?.empId||'')}</div></td><td><strong class="${x.eligible&&!x.review?'sv-pack-ok':''}">${esc(x.status)}</strong><div>${esc(x.reason)}</div></td></tr>`).join('');
+      syncCardPackSelection();
+    }
+    function selectedCardPackIndices(){
+      return Array.from(byId('idCardPackBody').querySelectorAll('input:checked:not(:disabled)')).map(x=>Number(x.dataset.cardPackIndex));
+    }
+    function syncCardPackSelection(){
+      const n=selectedCardPackIndices().length,review=currentCardPlan.filter(x=>x.review&&x.eligible).length;
+      byId('idCardPackSummary').textContent=currentCardPlan.length+' images · '+n+' selected · '+review+' spelling differences to review';
+      byId('commitIdCardPack').textContent='Link '+n+' selected card'+(n===1?'':'s');
+      byId('commitIdCardPack').disabled=!n;
+    }
+    function applyCardPack(current,plan,selection){
+      const selected=new Set(selection),updates=new Map();
+      for(const row of plan){
+        if(!selected.has(row.index)||!row.eligible)continue;
+        if(updates.has(row.e.employeeKey))throw Error('More than one card matches the same employee. Nothing changed.');
+        if(!row.e.employeeKey)throw Error('Invalid employee record. Nothing changed.');
+        updates.set(row.e.employeeKey,row.p);
+      }
+      return current.map(e=>{
+        const p=updates.get(e.employeeKey);
+        return p?{...e,idCardImage:p.image,idCardPermit:p.permitId,idCardPrintedName:p.printedName}:e;
+      });
+    }
+    async function commitCardPack(){
+      const chosen=selectedCardPackIndices();if(!chosen.length)return;
+      // Recompute against the current database before committing.
+      const fresh=planCardPack(currentCardPack,employees);
+      if(chosen.some(i=>!fresh[i]?.eligible||fresh[i].e.employeeKey!==currentCardPlan[i]?.e?.employeeKey)){
+        renderIdCardPack();alert('Employee records changed; review the matches again.');return;
+      }
+      if(!confirm('Link '+chosen.length+' selected ID card images? Confirm any spelling differences. Employee details and attendance will stay unchanged.'))return;
+      try{
+        const next=applyCardPack(employees,fresh,chosen);await persistState(next,attendance);
+        employees=next;renderTable();renderAttendance();byId('idCardPackDialog').close();alert(chosen.length+' ID cards linked successfully. Download a fresh Backup JSON.');
+      }catch(err){alert('ID cards were not saved. Browser storage may be full. Existing records are unchanged. '+err.message);}
+    }
+    function clearIdCardPack(){
+      currentCardPack=[];currentCardPlan=[];
+      byId('idCardPackBody').replaceChildren();byId('idCardPackSummary').textContent='';
+      byId('commitIdCardPack').disabled=true;byId('idCardPackInput').value='';
+    }
+    function openIdCardViewer(index){
+      const e=employees[index];if(!e||!validIdCardImage(e.idCardImage))return;
+      byId('idCardViewerTitle').textContent=e.name+' — ID Card';
+      byId('idCardViewerInfo').textContent='Employee ID: '+(e.empId||'—')+(e.idCardPermit?' | Permit: '+e.idCardPermit:'');
+      byId('idCardFullImage').src=e.idCardImage;
+      const a=byId('idCardDownload');a.href=e.idCardImage;a.download='ID_Card_'+(clean(e.empId).replace(/[^a-z0-9_-]/gi,'_')||'employee')+'.'+(e.idCardImage.startsWith('data:image/webp')?'webp':e.idCardImage.startsWith('data:image/png')?'png':'jpg');
+      byId('idCardViewer').showModal();
+    }
+    function clearIdCardViewer(){
+      byId('idCardFullImage').removeAttribute('src');byId('idCardDownload').removeAttribute('href');byId('idCardViewerInfo').textContent='';byId('idCardViewerTitle').textContent='Employee ID Card';
+    }
+    async function uploadEmployeeCard(event,index){
+      const input=event.target,file=input.files?.[0];input.value='';const e=employees[index];if(!file||!e)return;
+      const key=e.employeeKey;
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12000000){alert('Select a JPEG, PNG or WebP image up to 12 MB.');return;}
+      try{
+        const image=await compressCardImage(await fileToImageSource(file));
+        if(!validIdCardImage(image))throw Error('Invalid image format.');
+        const i=employees.findIndex(r=>r.employeeKey===key);if(i<0)throw Error('Employee no longer exists.');
+        if(!confirm('Attach this full ID card image to '+employees[i].name+' (ID '+employees[i].empId+')? Verify that it belongs to this employee.'))return;
+        const next=employees.map((r,j)=>j===i?{...r,idCardImage:image,idCardPermit:'',idCardPrintedName:''}:r);
+        await persistState(next,attendance);employees=next;renderTable();viewEmployee(i);
+      }catch(err){alert('ID card was not saved. '+err.message);}
+    }
+    async function removeEmployeeCard(index){
+      const e=employees[index];if(!e||!validIdCardImage(e.idCardImage)||!confirm('Remove only the uploaded ID card from '+e.name+'? Employee data and photo will remain.'))return;
+      const next=employees.map((r,i)=>i===index?{...r,idCardImage:'',idCardPermit:'',idCardPrintedName:''}:r);
+      try{await persistState(next,attendance);employees=next;renderTable();viewEmployee(index);}catch(err){alert('Card not removed. '+err.message);}
+    }
+
+    /* ===== ID-card storage upgrade + direct bulk import =====
+       Employee/attendance records stay in localStorage. ID-card images
+       (200-250 of them) live in IndexedDB, keyed by employeeKey, so the
+       small localStorage limit cannot overflow. Backup JSON still carries
+       the card images, so a backup restores everything on another browser. */
+    let cardDbPromise=null, cardDbAvailable=false;
+    let cardSyncQueue=Promise.resolve();
+    let lastCardSignatures=new Map();
+
+    function cardSignature(rec){return rec.image.length+':'+rec.image.slice(-40)+':'+(rec.permit||'')+':'+(rec.printedName||'');}
+    function stripCardImages(list){return list.map(e=>({...e,idCardImage:''}));}
+    function cardRecordsFromEmployees(list){
+      return list.filter(e=>validEmployeeKey(e.employeeKey)&&validIdCardImage(e.idCardImage))
+        .map(e=>({employeeKey:e.employeeKey,image:e.idCardImage,permit:clean(e.idCardPermit).slice(0,80),printedName:clean(e.idCardPrintedName).slice(0,160),updatedAt:new Date().toISOString()}));
+    }
+    function resetCardSignatures(list){
+      lastCardSignatures=new Map(cardRecordsFromEmployees(list).map(r=>[r.employeeKey,cardSignature(r)]));
+    }
+    function openCardDb(){
+      if(cardDbPromise)return cardDbPromise;
+      cardDbPromise=new Promise((resolve,reject)=>{
+        if(!window.indexedDB){reject(Error('IndexedDB is not available in this browser.'));return;}
+        const req=indexedDB.open('staffvault_id_cards_v1',1);
+        req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('cards'))db.createObjectStore('cards',{keyPath:'employeeKey'});};
+        req.onsuccess=()=>resolve(req.result);
+        req.onerror=()=>reject(req.error||Error('ID-card storage could not open.'));
+        req.onblocked=()=>reject(Error('ID-card storage is blocked by another open CRM tab. Close other CRM tabs and reload.'));
+      });
+      return cardDbPromise;
+    }
+    async function cardDbTx(mode,work){
+      const db=await openCardDb();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction('cards',mode);
+        try{work(tx.objectStore('cards'));}catch(err){reject(err);return;}
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error||Error('ID-card storage failed.'));
+        tx.onabort=()=>reject(tx.error||Error('ID-card storage was aborted. Browser storage may be full.'));
+      });
+    }
+    async function cardDbGetAll(){
+      const db=await openCardDb();
+      return new Promise((resolve,reject)=>{
+        const req=db.transaction('cards','readonly').objectStore('cards').getAll();
+        req.onsuccess=()=>resolve(new Map((req.result||[])
+          .filter(r=>r&&validEmployeeKey(r.employeeKey)&&validIdCardImage(r.image))
+          .map(r=>[r.employeeKey,r])));
+        req.onerror=()=>reject(req.error||Error('ID cards could not be read.'));
+      });
+    }
+    async function cardDbReplaceAll(records){
+      await cardDbTx('readwrite',store=>{store.clear();for(const r of records)store.put(r);});
+    }
+    async function cardDbClear(){await cardDbTx('readwrite',store=>store.clear());}
+
+    function queueCardSync(nextEmployees){
+      if(!cardDbAvailable)return Promise.resolve();
+      const desired=new Map(cardRecordsFromEmployees(nextEmployees).map(r=>[r.employeeKey,r]));
+      const run=async()=>{
+        const puts=[],deletes=[];
+        for(const [key,rec] of desired)if(lastCardSignatures.get(key)!==cardSignature(rec))puts.push(rec);
+        for(const key of lastCardSignatures.keys())if(!desired.has(key))deletes.push(key);
+        if(puts.length||deletes.length){
+          await cardDbTx('readwrite',store=>{
+            for(const rec of puts)store.put(rec);
+            for(const key of deletes)store.delete(key);
+          });
+        }
+        lastCardSignatures=new Map([...desired].map(([key,rec])=>[key,cardSignature(rec)]));
+      };
+      cardSyncQueue=cardSyncQueue.then(run,run);
+      return cardSyncQueue;
+    }
+
+    async function loadCardsIntoEmployees(){
+      try{
+        const stored=await cardDbGetAll();
+        cardDbAvailable=true;
+        const migrated=[];
+        employees=employees.map(e=>{
+          const rec=stored.get(e.employeeKey);
+          if(rec)return {...e,idCardImage:rec.image,idCardPermit:rec.permit||'',idCardPrintedName:rec.printedName||''};
+          if(validIdCardImage(e.idCardImage))migrated.push(e);
+          return e;
+        });
+        if(migrated.length){
+          const records=cardRecordsFromEmployees(migrated);
+          await cardDbTx('readwrite',store=>{for(const rec of records)store.put(rec);});
+        }
+        resetCardSignatures(employees);
+      }catch(err){
+        // Fall back to the old behaviour (cards inside localStorage) rather
+        // than losing them; bulk import will warn about the small limit.
+        cardDbAvailable=false;
+        console.warn('ID-card IndexedDB unavailable:',err);
+        if(employees.some(e=>validIdCardImage(e.idCardImage))){
+          alert('ID cards ke liye badi storage (IndexedDB) is browser mein nahi khuli, isliye cards purani chhoti storage mein hi rahenge. Zyada cards ke liye CRM ko Chrome/Edge mein kholein. '+err.message);
+        }
+      }
+    }
+
+    /* ----- Card image preparation ----- */
+    async function fileToImageSource(file){
+      if(window.createImageBitmap){
+        try{return await createImageBitmap(file);}catch(_){/* fall through */}
+      }
+      const url=URL.createObjectURL(file);
+      const img=new Image();
+      img.src=url;
+      await img.decode();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      return img;
+    }
+    async function compressCardImage(source){
+      const w=source.width||source.naturalWidth, h=source.height||source.naturalHeight;
+      if(!w||!h)throw Error('Card image padhi nahi gayi.');
+      // Readable on screen/print, small enough for 250 cards in IndexedDB.
+      const attempts=[[1500,0.85],[1300,0.8],[1100,0.74],[900,0.68]];
+      let out='';
+      for(const [maxEdge,quality] of attempts){
+        const scale=Math.min(1,maxEdge/Math.max(w,h));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(w*scale));
+        canvas.height=Math.max(1,Math.round(h*scale));
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(source,0,0,canvas.width,canvas.height);
+        out=canvas.toDataURL('image/jpeg',quality);
+        if(out.length<=850000)break;
+      }
+      if(source.close)source.close();
+      return out;
+    }
+    async function makeCardThumb(image){
+      const img=new Image();img.src=image;await img.decode();
+      const scale=Math.min(1,180/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL('image/jpeg',0.7);
+    }
+
+    /* ----- Direct bulk import: PDF / JPEG / PNG / WebP / ZIP ----- */
+    const BULK_MAX_CARDS=400;
+    let bulkCards=[], bulkErrors=[], bulkLabelToKey=new Map();
+
+    async function openIdCardImport(event){
+      const input=event.target, files=[...(input.files||[])];
+      if(files.length===1&&/\.json$/i.test(files[0].name)){openIdCardPack(event);return;}
+      input.value='';
+      if(!files.length)return;
+      if(!appReady){alert('CRM database ready nahi hai. Pehle Backup JSON restore karein.');return;}
+      if(!employees.length){alert('Pehle employees add ya Excel/Backup se import karein, phir ID cards link honge.');return;}
+      bulkCards=[];bulkErrors=[];
+      byId('idCardBulkBody').replaceChildren();
+      byId('commitIdCardBulk').disabled=true;
+      byId('idCardBulkSummary').textContent='Cards padhe ja rahe hain… badi merged PDF mein samay lag sakta hai.';
+      byId('idCardBulkDialog').showModal();
+      try{
+        for(const file of files)await extractCardFile(file,file.name,0);
+        if(!bulkCards.length)throw Error('Koi card nahi mila. '+(bulkErrors.join(' | ')||'PDF/JPEG/PNG/WebP/ZIP select karein.'));
+        prepareBulkMatches();
+        renderIdCardBulk();
+      }catch(err){
+        byId('idCardBulkSummary').textContent='Import nahi hua: '+err.message;
+      }
+    }
+
+    async function extractCardFile(file,label,depth){
+      const name=label||file.name||'file';
+      if(/\.zip$/i.test(name)){
+        if(depth>1){bulkErrors.push(name+': ZIP ke andar ZIP skip kiya');return;}
+        if(!window.JSZip)throw Error('ZIP reader load nahi hua. Page refresh karke dobara try karein, ya ZIP kholkar andar ki files select karein.');
+        const zip=await JSZip.loadAsync(file);
+        const entries=Object.values(zip.files)
+          .filter(e=>!e.dir&&!/(^|\/)__MACOSX\//.test(e.name)&&/\.(pdf|jpe?g|png|webp)$/i.test(e.name))
+          .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+        if(!entries.length)bulkErrors.push(name+': ZIP mein PDF/JPEG/PNG/WebP nahi mila');
+        for(const entry of entries){
+          const blob=await entry.async('blob');
+          await extractCardFile(new File([blob],entry.name.split('/').pop(),{type:blob.type}),entry.name,depth+1);
+        }
+        return;
+      }
+      if(/\.pdf$/i.test(name)||file.type==='application/pdf'){await extractPdfCards(file,name);return;}
+      if(/\.(jpe?g|png|webp)$/i.test(name)||/^image\//.test(file.type||'')){
+        const image=await compressCardImage(await fileToImageSource(file));
+        await addBulkCard(image,name,name);
+        return;
+      }
+      bulkErrors.push(name+': ye file type support nahi hai');
+    }
+
+    async function extractPdfCards(file,label){
+      if(!window.pdfjsLib)throw Error('PDF reader load nahi hua. Page refresh karke dobara try karein.');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+      try{
+        for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+          const page=await pdf.getPage(pageNo);
+          let text='';
+          try{const tc=await page.getTextContent();text=tc.items.map(item=>item.str).join(' ');}catch(_){/* scanned page */}
+          const base=page.getViewport({scale:1});
+          const scale=Math.min(3,1700/Math.max(base.width,base.height));
+          const viewport=page.getViewport({scale});
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.round(viewport.width);
+          canvas.height=Math.round(viewport.height);
+          const ctx=canvas.getContext('2d');
+          ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          await page.render({canvasContext:ctx,viewport}).promise;
+          const image=await compressCardImage(canvas);
+          await addBulkCard(image,label+' — page '+pageNo,label+' '+text);
+          if(page.cleanup)page.cleanup();
+        }
+      }finally{
+        if(pdf.destroy)await pdf.destroy();
+      }
+    }
+
+    async function addBulkCard(image,source,hint){
+      if(bulkCards.length>=BULK_MAX_CARDS)throw Error('Ek baar mein maximum '+BULK_MAX_CARDS+' cards import karein. Baaki cards dusre batch mein karein.');
+      bulkCards.push({image,thumb:await makeCardThumb(image),source,hint:clean(hint),
+        employeeKey:'',autoKey:'',autoStatus:'',autoReason:'',autoReview:true,checked:false});
+      byId('idCardBulkSummary').textContent=bulkCards.length+' cards mile…';
+    }
+
+    function detectBulkMatch(card){
+      const hint=card.hint||'';
+      const hintNorm=normalizedEmployeeName(hint);
+      const tokens=new Set(hint.toUpperCase().match(/[A-Z0-9][A-Z0-9_-]{2,}/g)||[]);
+      const digitTokens=[...tokens].map(t=>t.replace(/\D/g,'')).filter(d=>d.length>=4);
+      const idMatches=employees.filter(e=>{
+        const id=idKey(e.empId);
+        if(!id)return false;
+        if(tokens.has(id))return true;
+        const digits=id.replace(/\D/g,'');
+        return digits.length>=4&&digitTokens.some(d=>d===digits||d.endsWith(digits));
+      });
+      const nameMatches=employees.filter(e=>{
+        const n=normalizedEmployeeName(e.name);
+        return n.length>=5&&hintNorm.includes(n);
+      });
+      if(idMatches.length===1){
+        const emp=idMatches[0];
+        if(nameMatches.length&&!nameMatches.some(e=>e.employeeKey===emp.employeeKey)){
+          return {emp,status:'Check name',reason:'ID match hua lekin file/card par naam dusra lag raha hai. Confirm karke tick karein.',review:true};
+        }
+        return {emp,status:'Ready',reason:'Employee ID match hua'+(nameMatches.length?' aur naam bhi match hua.':'.'),review:false};
+      }
+      if(idMatches.length>1)return {emp:null,status:'Conflicting ID',reason:'Is ID se ek se zyada employee match hue. Sahi employee khud chunein.',review:true};
+      if(nameMatches.length===1)return {emp:nameMatches[0],status:'Check name',reason:'Sirf naam match hua, ID nahi mila. Confirm karke tick karein.',review:true};
+      if(nameMatches.length>1)return {emp:null,status:'Same name',reason:'Is naam ke ek se zyada employee hain. Sahi employee khud chunein.',review:true};
+      return {emp:null,status:'No match',reason:'File naam/card text se employee nahi mila. Naam ya ID type karke employee chunein.',review:true};
+    }
+
+    function prepareBulkMatches(){
+      for(const card of bulkCards){
+        const match=detectBulkMatch(card);
+        card.autoKey=match.emp?match.emp.employeeKey:'';
+        card.employeeKey=card.autoKey;
+        card.autoStatus=match.status;
+        card.autoReason=match.reason;
+        card.autoReview=match.review;
+        const emp=employees.find(e=>e.employeeKey===card.employeeKey);
+        card.checked=Boolean(emp&&!match.review&&!validIdCardImage(emp.idCardImage));
+      }
+    }
+
+    function bulkEmployeeLabels(){
+      bulkLabelToKey=new Map();
+      const sorted=[...employees].sort((a,b)=>a.name.localeCompare(b.name)||String(a.empId).localeCompare(String(b.empId)));
+      const labels=new Map();
+      for(const e of sorted){
+        let label=e.name+' ('+(e.empId||'no ID')+')';
+        if(bulkLabelToKey.has(label))label+=' — '+(e.sourceSheet||e.designation||e.fatherName||'');
+        if(bulkLabelToKey.has(label))label+=' · '+e.employeeKey.slice(2,8);
+        bulkLabelToKey.set(label,e.employeeKey);
+        labels.set(e.employeeKey,label);
+      }
+      return labels;
+    }
+
+    function renderIdCardBulk(){
+      const labels=bulkEmployeeLabels();
+      byId('idCardBulkEmployees').innerHTML=[...bulkLabelToKey.keys()].map(label=>`<option value="${esc(label)}"></option>`).join('');
+      byId('idCardBulkBody').innerHTML=bulkCards.map((card,i)=>`<tr>
+        <td><input type="checkbox" data-bulk-index="${i}" ${card.checked?'checked':''} onchange="bulkCheckedChanged(${i},this.checked)" aria-label="Link card ${i+1}"></td>
+        <td><img class="sv-pack-photo" src="${esc(card.thumb)}" alt="ID Card preview" loading="lazy" decoding="async"></td>
+        <td><div class="sv-bulk-src">${esc(card.source)}</div></td>
+        <td><input class="sv-bulk-emp-input" list="idCardBulkEmployees" value="${esc(labels.get(card.employeeKey)||'')}" placeholder="Employee naam / ID search karein" onchange="bulkEmployeeChanged(${i},this.value)" aria-label="CRM employee for card ${i+1}"></td>
+        <td id="bulkStatus-${i}"></td>
+      </tr>`).join('');
+      syncIdCardBulk();
+    }
+
+    function bulkEmployeeChanged(index,value){
+      const card=bulkCards[index];if(!card)return;
+      card.employeeKey=bulkLabelToKey.get(clean(value))||'';
+      const emp=employees.find(e=>e.employeeKey===card.employeeKey);
+      card.checked=Boolean(emp&&card.employeeKey===card.autoKey&&!card.autoReview&&!validIdCardImage(emp.idCardImage));
+      const box=byId('idCardBulkBody').querySelector(`input[data-bulk-index="${index}"]`);
+      if(box)box.checked=card.checked;
+      syncIdCardBulk();
+    }
+    function bulkCheckedChanged(index,checked){
+      const card=bulkCards[index];if(!card)return;
+      card.checked=checked;
+      syncIdCardBulk();
+    }
+
+    function bulkCardState(card,duplicateKeys){
+      const emp=employees.find(e=>e.employeeKey===card.employeeKey);
+      if(!emp)return {status:card.autoStatus||'No match',reason:card.autoReason||'Employee chunein.',ok:false};
+      if(card.checked&&duplicateKeys.has(card.employeeKey))return {status:'Duplicate selection',reason:'Ek hi employee ke liye ek se zyada card tick hai. Sirf sahi card tick rakhein.',ok:false};
+      if(validIdCardImage(emp.idCardImage))return {status:'Existing card hai',reason:'Tick karne par purana card is naye card se replace ho jayega.',ok:true,review:true};
+      if(card.employeeKey===card.autoKey)return {status:card.autoStatus,reason:card.autoReason,ok:true,review:card.autoReview};
+      return {status:'Manually selected',reason:'Aapne employee chuna hai. Card dekhkar confirm karke tick karein.',ok:true,review:true};
+    }
+
+    function syncIdCardBulk(){
+      const counts=new Map();
+      for(const card of bulkCards)if(card.checked&&card.employeeKey)counts.set(card.employeeKey,(counts.get(card.employeeKey)||0)+1);
+      const duplicateKeys=new Set([...counts].filter(([,n])=>n>1).map(([key])=>key));
+      let selected=0,review=0,unmatched=0;
+      bulkCards.forEach((card,i)=>{
+        const state=bulkCardState(card,duplicateKeys);
+        const cell=byId('bulkStatus-'+i);
+        if(cell)cell.innerHTML=`<strong class="${state.ok&&!state.review?'sv-pack-ok':''}">${esc(state.status)}</strong><div>${esc(state.reason)}</div>`;
+        if(card.checked&&state.ok)selected++;
+        if(state.review)review++;
+        if(!card.employeeKey)unmatched++;
+      });
+      const hasDuplicate=duplicateKeys.size>0;
+      byId('idCardBulkSummary').textContent=
+        bulkCards.length+' cards · '+selected+' link ke liye tick · '+review+' confirm karne wale · '+unmatched+' employee nahi mila'+
+        (hasDuplicate?' · Duplicate tick theek karein':'')+
+        (bulkErrors.length?' · Skip: '+bulkErrors.join(' | '):'')+
+        (cardDbAvailable?'':' · Warning: badi card storage nahi khuli, zyada cards save nahi honge');
+      const button=byId('commitIdCardBulk');
+      button.textContent='Link '+selected+' selected card'+(selected===1?'':'s');
+      button.disabled=!selected||hasDuplicate;
+    }
+
+    async function commitIdCardBulk(){
+      const chosen=bulkCards.filter(card=>card.checked&&card.employeeKey);
+      if(!chosen.length)return;
+      const keys=new Set(chosen.map(card=>card.employeeKey));
+      if(keys.size!==chosen.length){alert('Ek hi employee ke liye ek se zyada card tick hai. Sirf sahi card tick rakhein.');return;}
+      const replacements=chosen.filter(card=>{
+        const emp=employees.find(e=>e.employeeKey===card.employeeKey);
+        return emp&&validIdCardImage(emp.idCardImage);
+      }).length;
+      if(!confirm(chosen.length+' ID cards link karein?'+(replacements?' Inmein '+replacements+' purane card replace honge.':'')+' Employee details aur attendance nahi badlegi.'))return;
+      const byKey=new Map(chosen.map(card=>[card.employeeKey,card]));
+      const next=employees.map(e=>{
+        const card=byKey.get(e.employeeKey);
+        if(!card)return e;
+        const digits=(card.hint.toUpperCase().match(/[A-Z0-9][A-Z0-9_-]{3,}/g)||[])
+          .map(t=>t.replace(/\D/g,'')).filter(d=>d.length>String(e.empId).replace(/\D/g,'').length&&d.endsWith(String(e.empId).replace(/\D/g,'')));
+        return {...e,idCardImage:card.image,idCardPermit:digits[0]||e.idCardPermit||'',idCardPrintedName:e.name};
+      });
+      try{
+        await persistState(next,attendance);
+        employees=next;
+        renderTable();renderAttendance();
+        byId('idCardBulkDialog').close();
+        alert(chosen.length+' ID cards link ho gaye. Ab ek fresh Backup JSON download karke safe rakhein.');
+      }catch(err){
+        alert('ID cards save nahi hue. Existing records unchanged hain. '+err.message);
+      }
+    }
+
+    function clearIdCardBulk(){
+      bulkCards=[];bulkErrors=[];bulkLabelToKey=new Map();
+      byId('idCardBulkBody').replaceChildren();
+      byId('idCardBulkSummary').textContent='';
+      byId('commitIdCardBulk').disabled=true;
+    }
+
+    init();
+  </script>
+
+  <footer class="sv-app-footer">Developer: Neeraj Saraswat, saraswat2050@gmail.com</footer>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="sv-help-head"><strong id="helpTitle">Help &amp; Support</strong><button type="button" aria-label="Close help" onclick="document.getElementById('helpDialog').close()">&times;</button></div>
+    <div class="sv-help-body">
+      <p>StaffVault CRM mein koi dikkat ho — data, ID cards ya attendance — to call / WhatsApp karein:</p>
+      <p><a class="sv-help-call" href="tel:+919045764571"><i class="fa-solid fa-phone" aria-hidden="true"></i> +91 90457 64571</a></p>
+      <p style="color:#64748b;font-size:13px;">Data isi phone ke browser mein save hota hai. Samay-samay par <strong>Backup JSON</strong> download karke surakshit rakhein.</p>
+    </div>
+  </dialog>
+
+  <nav class="sv-bottom-nav" aria-label="CRM sections">
+    <button type="button" id="bottomEmployeesTab" class="sv-active" onclick="showSection('employees')"><i class="fa-solid fa-users" aria-hidden="true"></i>Employees</button>
+    <button type="button" id="bottomAttendanceTab" onclick="showSection('attendance')"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Attendance</button>
+  </nav>
+  <script>
+    (function(){
+      var orig = window.showSection;
+      if (typeof orig === 'function') {
+        window.showSection = function(section){
+          orig(section);
+          var e=document.getElementById('bottomEmployeesTab'), a=document.getElementById('bottomAttendanceTab');
+          if(e) e.classList.toggle('sv-active', section==='employees');
+          if(a) a.classList.toggle('sv-active', section==='attendance');
+          window.scrollTo(0,0);
+        };
+      }
+      // Label attendance cells for mobile card view
+      var labels=['Employee ID','Employee name','Designation','Division','Shift','Attendance'];
+      var rows=document.getElementById('attendanceRows');
+      if(rows && window.MutationObserver){
+        new MutationObserver(function(){
+          rows.querySelectorAll('tr').forEach(function(tr){
+            tr.querySelectorAll('td').forEach(function(td,i){ if(labels[i]) td.setAttribute('data-label',labels[i]); });
+          });
+        }).observe(rows,{childList:true});
+      }
+    })();
+  </script>
+</body>
+</html>
